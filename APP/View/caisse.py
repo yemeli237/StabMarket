@@ -25,22 +25,29 @@ class MainWindow(QMainWindow):
 
         # Chargemet des donnees : DataFrame original
         # Contenu de toutes les donnees inialement charches
-        self.data = self.charger()
-
-        # Affichage initial
-        if self.data is not None:
-            self.afficher(self.data)
+        self.data = self.load()
+        self.charger_categories()
 
         # Connection des boutons aux fonctions
         self.ui.search_bar.textChanged.connect(self.rechercher)
-        self.ui.btn_actualisation.clicked.connect(self.reload_data)
+        self.ui.btn_actualisation.clicked.connect(self.load)
+        self.ui.filter_categorie.currentTextChanged.connect(self.filtrer)
         
-    def reload_data(self):
+    def load(self):
         self.data = test.charger_fichier_excel()
         self.afficher(self.data)
+        return self.data
 
-    def charger(self):
-        return test.charger_fichier_excel()
+    def charger_categories(self):
+
+        self.ui.filter_categorie.clear()
+
+        self.ui.filter_categorie.addItem("Toutes les catégories")
+
+        categories = self.data["categorie"].unique()
+
+        for categorie in categories:
+            self.ui.filter_categorie.addItem(str(categorie))
 
     def rechercher(self, texte):
         texte = texte.strip().lower()
@@ -73,6 +80,27 @@ class MainWindow(QMainWindow):
         resultat = pd.DataFrame(resultat)
 
         # Afficher les resultats
+        self.afficher(resultat)
+
+    def filtrer(self, valeur):
+        if valeur == "Toutes les catégories":
+            self.afficher(self.data)
+            return
+
+        resultat = []
+
+        # Parcourir les lignes
+        for index, ligne in self.data.iterrows():
+
+            categorie = str(ligne["categorie"])
+
+            if categorie == valeur:
+                resultat.append(ligne)
+
+        # Transformer la liste en DataFrame
+        resultat = pd.DataFrame(resultat)
+
+        # Afficher le résultat
         self.afficher(resultat)
 
 
