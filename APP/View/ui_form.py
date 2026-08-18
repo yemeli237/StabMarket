@@ -8,6 +8,13 @@ from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QFrame, QFormLayout
     QMenuBar, QPushButton, QSizePolicy, QSpacerItem, QStatusBar,
     QStackedWidget, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
 
+# Pour les ui externe : 
+from gestion_stock.boutique_widget import BoutiqueWidget
+from gestion_stock.magasin_widget import MagasinWidget
+from gestion_stock.magasin_logique import MagasinController
+from gestion_stock.categorie_widget import CategorieWidget
+from gestion_stock.categorie_logique import CategorieController
+
 class Ui_MainWindow(object):
     def setupUi(self, MainWindow):
         if not MainWindow.objectName():
@@ -25,7 +32,7 @@ class Ui_MainWindow(object):
                 font-size: 13px;
             }
 
-            /* --- SIDEBAR LATÉRALE --- */
+            /* --- SIDEBAR PRINCIPALE (EXTRÊME GAUCHE) --- */
             #sidebar {
                 background-color: #181818;
                 border: none;
@@ -44,7 +51,31 @@ class Ui_MainWindow(object):
                 background-color: #087fc9;
             }
 
-            /* --- BARRE DE RECHERCHE, FILTRE & BOUTONS D'ACTION (Même Hauteur) --- */
+            /* --- SUBMENU SIDEBAR (PAGE AJOUT DE DONNÉES) --- */
+            #submenu_sidebar {
+                background-color: #181818;
+                border-right: 1px solid #2d2d2d;
+            }
+            #submenu_sidebar QPushButton {
+                background-color: transparent;
+                color: #aaaaaa;
+                border: none;
+                border-radius: 6px;
+                padding: 10px 14px;
+                text-align: left;
+                font-size: 13px;
+                font-weight: 600;
+            }
+            #submenu_sidebar QPushButton:hover {
+                background-color: #252525;
+                color: #ffffff;
+            }
+            #submenu_sidebar QPushButton:checked {
+                background-color: #087fc9;
+                color: #ffffff;
+            }
+
+            /* --- BARRE DE RECHERCHE, FILTRE & BOUTONS D'ACTION --- */
             #fonction_container {
                 background-color: #252525;
                 border: 1px solid #303030;
@@ -115,24 +146,16 @@ class Ui_MainWindow(object):
                 selection-background-color: #087fc9;
                 selection-color: #ffffff;
             }
-            #product_table::item {
-                padding: 6px 10px;
-            }
-            /* Éléments plus grands spécifiquement pour le panier */
-            #table_panier {
-                font-size: 14px;
-            }
+            #product_table::item { padding: 6px 10px; }
+            #table_panier { font-size: 14px; }
             #table_panier::item {
                 padding: 5px 4px;
                 font-weight: 600;
             }
 
-            #product_table::item:alternate, #table_panier::item:alternate {
-                background-color: #2c2c2c;
-            }
-            #product_table::item:hover, #table_panier::item:hover {
-                background-color: #383838;
-            }
+            #product_table::item:alternate, #table_panier::item:alternate { background-color: #2c2c2c; }
+            #product_table::item:hover, #table_panier::item:hover { background-color: #383838; }
+            
             QHeaderView::section {
                 background-color: #1a1a1a;
                 color: #087fc9;
@@ -182,9 +205,7 @@ class Ui_MainWindow(object):
                 padding: 6px 10px;
                 min-height: 32px;
             }
-            #client_name_text:focus, #client_number_text:focus {
-                border: 1px solid #087fc9;
-            }
+            #client_name_text:focus, #client_number_text:focus { border: 1px solid #087fc9; }
 
             /* --- DÉTAILS ET DESCRIPTION --- */
             #product_name, #product_quantite, #product_cell_price {
@@ -324,7 +345,6 @@ class Ui_MainWindow(object):
         self.products_vlayout.addWidget(self.fonction_container)
 
         # Tableau Produits
-        
         self.product_table = QTableWidget(self.products_section)
         self.product_table.setObjectName(u"product_table")
         self.product_table.setColumnCount(4)
@@ -349,27 +369,24 @@ class Ui_MainWindow(object):
         self.label.setObjectName(u"label")
         self.label.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
-        # --- TABLEAU PANIER CONFIGURATION ---
+        # Tableau Panier Configuration
         self.table_panier = QTableWidget(self.panier_container)
         self.table_panier.setObjectName(u"table_panier")
         self.table_panier.setColumnCount(4)
         
-        # Augmenter la hauteur par défaut des lignes du panier
         self.table_panier.verticalHeader().setDefaultSectionSize(40)
-        self.table_panier.verticalHeader().setVisible(False)  # Masquer les numéros de lignes pour un style plus propre
+        self.table_panier.verticalHeader().setVisible(False)
         
-        # Configuration des colonnes du panier :
-
         panier_header = self.table_panier.horizontalHeader()
         panier_header.setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
         panier_header.setSectionResizeMode(1, QHeaderView.ResizeMode.Interactive)
         panier_header.setSectionResizeMode(2, QHeaderView.ResizeMode.ResizeToContents)
         panier_header.setSectionResizeMode(3, QHeaderView.ResizeMode.Fixed)
         
-        self.table_panier.setColumnWidth(1, 80)  # Largeur de la colonne Quantité
-        self.table_panier.setColumnWidth(3, 40)  # Réduction de la colonne de suppression
+        self.table_panier.setColumnWidth(1, 80)
+        self.table_panier.setColumnWidth(3, 40)
 
-        # Zone du Total du panier (Centré)
+        # Zone du Total du panier
         self.panier_total_container = QFrame(self.panier_container)
         self.panier_total_container.setObjectName(u"panier_total_container")
         self.total_hlayout = QHBoxLayout(self.panier_total_container)
@@ -377,10 +394,10 @@ class Ui_MainWindow(object):
 
         self.panier_total_label = QLabel(self.panier_total_container)
         self.panier_total_label.setObjectName(u"panier_total_label")
-        self.panier_total_label.setAlignment(Qt.AlignmentFlag.AlignCenter)  # Centrage du Total
+        self.panier_total_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.total_hlayout.addWidget(self.panier_total_label)
 
-        # Formulaire Informations Client (Bien Alignés)
+        # Formulaire Informations Client
         self.panier_client_container = QFrame(self.panier_container)
         self.client_form_layout = QFormLayout(self.panier_client_container)
         self.client_form_layout.setContentsMargins(0, 5, 0, 5)
@@ -399,7 +416,6 @@ class Ui_MainWindow(object):
         self.client_form_layout.addRow(self.product_quantite_2, self.client_name_text)
         self.client_form_layout.addRow(self.product_quantite_3, self.client_number_text)
 
-        # Bouton Valider Paiement
         self.btn_valid_shop = QPushButton(self.panier_container)
         self.btn_valid_shop.setObjectName(u"btn_valid_shop")
 
@@ -449,14 +465,72 @@ class Ui_MainWindow(object):
 
         self.page_cart_layout.addWidget(self.detail_product_container, stretch=1)
 
-        # --- PAGES SECONDAIRES POUR NAVIGATION ---
+        # --- PAGE 2: AJOUT DE DONNÉES / PRODUITS (AVEC SOUS-MENUS) ---
+        self.page_add = QWidget()
+        self.page_add_layout = QHBoxLayout(self.page_add)
+        self.page_add_layout.setContentsMargins(0, 0, 0, 0)
+        self.page_add_layout.setSpacing(0)
+
+        # 1. Sidebar secondaire pour les sous-menus
+        self.submenu_sidebar = QFrame(self.page_add)
+        self.submenu_sidebar.setObjectName(u"submenu_sidebar")
+        self.submenu_sidebar.setFixedWidth(200)
+
+        self.submenu_layout = QVBoxLayout(self.submenu_sidebar)
+        self.submenu_layout.setContentsMargins(10, 15, 10, 15)
+        self.submenu_layout.setSpacing(6)
+
+        self.submenu_title = QLabel("Gestion des stocks", self.submenu_sidebar)
+        self.submenu_title.setStyleSheet("color: #ffffff; font-size: 14px; font-weight: bold; padding: 5px 8px 15px 8px;")
+        self.submenu_layout.addWidget(self.submenu_title)
+
+        self.btn_sub_boutique = QPushButton("Boutique", self.submenu_sidebar)
+        self.btn_sub_magasin = QPushButton("Grand Magasin", self.submenu_sidebar)
+        self.btn_sub_categorie = QPushButton("Catégorie", self.submenu_sidebar)
+
+        for btn in [self.btn_sub_boutique, self.btn_sub_magasin, self.btn_sub_categorie]:
+            btn.setCheckable(True)
+            self.submenu_layout.addWidget(btn)
+
+        self.btn_sub_boutique.setChecked(True)
+
+        self.submenu_spacer = QSpacerItem(20, 40, QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Expanding)
+        self.submenu_layout.addItem(self.submenu_spacer)
+
+        # 2. Zone de contenu switchable des sous-menus
+        self.sub_stacked_widget = QStackedWidget(self.page_add)
+
+        # --- Remplacement de la simple page par le widget complet ---
+        self.page_sub_boutique = BoutiqueWidget()
+         
+
+        self.page_sub_magasin = MagasinWidget()
+        self.magasin_controller = MagasinController(
+            view=self.page_sub_magasin, 
+            boutique_controller=self.page_sub_boutique.controller
+        )
+
+        self.page_sub_categorie = CategorieWidget()
+        self.categorie_controller = CategorieController(
+            view=self.page_sub_categorie,
+            boutique_controller=self.page_sub_boutique.controller,
+            magasin_controller=self.magasin_controller
+        )
+
+        self.sub_stacked_widget.addWidget(self.page_sub_boutique)    # Index 0
+        self.sub_stacked_widget.addWidget(self.page_sub_magasin)     # Index 1
+        self.sub_stacked_widget.addWidget(self.page_sub_categorie)   # Index 2
+
+        self.page_add_layout.addWidget(self.submenu_sidebar)
+        self.page_add_layout.addWidget(self.sub_stacked_widget)
+
+        # Configuration de la navigation des sous-menus
+        self.setup_sub_navigation()
+
+        # --- PAGES SECONDAIRES POUR NAVIGATION MAIN ---
         self.page_explore = QWidget()
         self.page_explore_layout = QVBoxLayout(self.page_explore)
         self.page_explore_layout.addWidget(QLabel("<h2>Page : Exploration & Statistiques</h2>"))
-
-        self.page_add = QWidget()
-        self.page_add_layout = QVBoxLayout(self.page_add)
-        self.page_add_layout.addWidget(QLabel("<h2>Page : Ajout de Données / Produits</h2>"))
 
         self.page_account = QWidget()
         self.page_account_layout = QVBoxLayout(self.page_account)
@@ -507,6 +581,21 @@ class Ui_MainWindow(object):
         for btn, _ in self.nav_list:
             btn.setChecked(btn == selected_btn)
         self.stacked_widget.setCurrentIndex(page_index)
+
+    def setup_sub_navigation(self):
+        self.sub_nav_list = [
+            (self.btn_sub_boutique, 0),
+            (self.btn_sub_magasin, 1),
+            (self.btn_sub_categorie, 2)
+        ]
+
+        for btn, sub_idx in self.sub_nav_list:
+            btn.clicked.connect(lambda checked, idx=sub_idx, target_btn=btn: self.switch_sub_page(target_btn, idx))
+
+    def switch_sub_page(self, selected_btn, sub_page_index):
+        for btn, _ in self.sub_nav_list:
+            btn.setChecked(btn == selected_btn)
+        self.sub_stacked_widget.setCurrentIndex(sub_page_index)
 
     def retranslateUi(self, MainWindow):
         MainWindow.setWindowTitle(QCoreApplication.translate("MainWindow", u"Stab Market", None))
