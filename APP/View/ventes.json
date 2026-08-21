@@ -1,0 +1,94 @@
+[
+    {
+        "id_vente": "0420082026",
+        "date": "2026-08-20 11:12:11",
+        "client": "kendrick",
+        "total": 72000.0,
+        "articles": [
+            {
+                "nom": "Hp USB external dvdrw",
+                "prix": 15000.0,
+                "stock": 25,
+                "quantite": 4
+            },
+            {
+                "nom": "4gb 1rx16 pc4 3200aa uco 11",
+                "prix": 12000.0,
+                "stock": 1,
+                "quantite": 1
+            }
+        ]
+    },
+    {
+        "id_vente": "0520082026",
+        "date": "2026-08-20 11:20:02",
+        "client": "angy",
+        "total": 79000.0,
+        "articles": [
+            {
+                "nom": "4gb 1rx8 pc4 2133p sao 11",
+                "prix": 12000.0,
+                "stock": 1,
+                "quantite": 1
+            },
+            {
+                "nom": "8gb 1rx8  pc4 2400t ua2 11",
+                "prix": 16000.0,
+                "stock": 6,
+                "quantite": 1
+            },
+            {
+                "nom": "2.5''hdd external case",
+                "prix": 3000.0,
+                "stock": 1,
+                "quantite": 1
+            },
+            {
+                "nom": "4gb 1rx8 pc3l 12800s 11 13 b4",
+                "prix": 12000.0,
+                "stock": 5,
+                "quantite": 3
+            },
+            {
+                "nom": "high speed hdmi cable",
+                "prix": 2000.0,
+                "stock": 1,
+                "quantite": 1
+            },
+            {
+                "nom": "high speed hd cable",
+                "prix": 10000.0,
+                "stock": 1,
+                "quantite": 1
+            }
+        ]
+    },
+    {
+        "id_vente": "0620082026",
+        "date": "2026-08-20 11:29:10",
+        "client": "andy",
+        "total": 150000.0,
+        "articles": [
+            {
+                "nom": "Hp USB external dvdrw",
+                "prix": 15000.0,
+                "stock": 25,
+                "quantite": 10
+            }
+        ]
+    },
+    {
+        "id_vente": "0720082026",
+        "date": "2026-08-20 13:53:58",
+        "client": "paul",
+        "total": 12000.0,
+        "articles": [
+            {
+                "nom": "tpn-aa06",
+                "prix": 6000.0,
+                "stock": 2,
+                "quantite": 2
+            }
+        ]
+    }
+]

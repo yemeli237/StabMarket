@@ -1,13 +1,13 @@
-
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
-    QWidget, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit,
-    QPushButton, QFrame, QScrollArea, QGridLayout, QSizePolicy
+    QWidget, QVBoxLayout, QHBoxLayout, QLineEdit,
+    QPushButton, QFrame, QScrollArea, QGridLayout
 )
 
 class CategorieWidget(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
+        self.controller = None  # Référence au contrôleur
         self.setup_ui()
         self.apply_styles()
 
@@ -33,7 +33,7 @@ class CategorieWidget(QWidget):
 
         self.main_layout.addWidget(toolbar_frame)
 
-        # 2. Zone defilante pour les cartes (Grid Layout)
+        # 2. Zone défilante adaptative pour les cartes (Grid Layout)
         self.scroll_area = QScrollArea()
         self.scroll_area.setWidgetResizable(True)
         self.scroll_area.setFrameShape(QFrame.Shape.NoFrame)
@@ -45,6 +45,12 @@ class CategorieWidget(QWidget):
 
         self.scroll_area.setWidget(self.cards_container)
         self.main_layout.addWidget(self.scroll_area)
+
+    def resizeEvent(self, event):
+        """ Déclenché automatiquement lors du redimensionnement de la fenêtre """
+        super().resizeEvent(event)
+        if self.controller:
+            self.controller.filter_categories()
 
     def apply_styles(self):
         self.setStyleSheet("""

@@ -9,11 +9,15 @@ from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QFrame, QFormLayout
     QStackedWidget, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
 
 # Pour les ui externe : 
+# Boutique Admin
 from gestion_stock.boutique_widget import BoutiqueWidget
 from gestion_stock.magasin_widget import MagasinWidget
 from gestion_stock.magasin_logique import MagasinController
 from gestion_stock.categorie_widget import CategorieWidget
 from gestion_stock.categorie_logique import CategorieController
+
+# Exploration
+# from exploration.exploration_main_widget import ExplorationMainWidget
 
 class Ui_MainWindow(object):
     def setupUi(self, MainWindow):
@@ -480,8 +484,8 @@ class Ui_MainWindow(object):
         self.submenu_layout.setContentsMargins(10, 15, 10, 15)
         self.submenu_layout.setSpacing(6)
 
-        self.submenu_title = QLabel("Gestion des stocks", self.submenu_sidebar)
-        self.submenu_title.setStyleSheet("color: #ffffff; font-size: 14px; font-weight: bold; padding: 5px 8px 15px 8px;")
+        self.submenu_title = QLabel("Gestion des\nstocks", self.submenu_sidebar)
+        self.submenu_title.setStyleSheet("color: #ffffff; font-size: 24px; font-weight: bold; padding: 5px 8px 30px 8px;")
         self.submenu_layout.addWidget(self.submenu_title)
 
         self.btn_sub_boutique = QPushButton("Boutique", self.submenu_sidebar)
@@ -490,6 +494,7 @@ class Ui_MainWindow(object):
 
         for btn in [self.btn_sub_boutique, self.btn_sub_magasin, self.btn_sub_categorie]:
             btn.setCheckable(True)
+            btn.setStyleSheet("font-size: 20px; font-weight: bold;")
             self.submenu_layout.addWidget(btn)
 
         self.btn_sub_boutique.setChecked(True)
@@ -528,9 +533,10 @@ class Ui_MainWindow(object):
         self.setup_sub_navigation()
 
         # --- PAGES SECONDAIRES POUR NAVIGATION MAIN ---
+        # self.page_explore = ExplorationMainWidget()
         self.page_explore = QWidget()
         self.page_explore_layout = QVBoxLayout(self.page_explore)
-        self.page_explore_layout.addWidget(QLabel("<h2>Page : Exploration & Statistiques</h2>"))
+        self.page_explore_layout.addWidget(QLabel("<h2>Page : Exploration</h2>"))
 
         self.page_account = QWidget()
         self.page_account_layout = QVBoxLayout(self.page_account)
@@ -540,7 +546,7 @@ class Ui_MainWindow(object):
         self.page_settings_layout = QVBoxLayout(self.page_settings)
         self.page_settings_layout.addWidget(QLabel("<h2>Page : Paramètres</h2>"))
 
-        self.stacked_widget.addWidget(self.page_explore)  # Index 0
+        self.stacked_widget.addWidget(self.page_explore)  
         self.stacked_widget.addWidget(self.page_add)      # Index 1
         self.stacked_widget.addWidget(self.page_cart)     # Index 2 (Caisse)
         self.stacked_widget.addWidget(self.page_account)  # Index 3

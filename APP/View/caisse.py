@@ -11,10 +11,6 @@ from PySide6.QtGui import QIcon
 from PySide6.QtCore import (QCoreApplication, QMetaObject, Qt, QSize)
 import pandas as pd
 
-# Important:
-# You need to run the following command to generate the ui_form.py file
-#     pyside6-uic form.ui -o ui_form.py, or
-#     pyside2-uic form.ui -o ui_form.py
 from ui_form import Ui_MainWindow
 
 class MainWindow(QMainWindow):
@@ -29,7 +25,6 @@ class MainWindow(QMainWindow):
         self.panier_table = self.ui.table_panier
         
         header = self.product_table.horizontalHeader()
-        
         header.setSectionResizeMode(QHeaderView.Interactive)
         
         self.product_table.setColumnWidth(0, 250)
@@ -40,10 +35,8 @@ class MainWindow(QMainWindow):
 
         self.client_name = self.ui.client_name_text
         
-        # Chargemet des donnees : DataFrame original
-        # Contenu de toutes les donnees inialement chargees
+        # Chargement des données
         self.data = self.load()
-        self.charger_categories()
     
         # Pour le Panier
         self.panier = []
@@ -57,10 +50,9 @@ class MainWindow(QMainWindow):
     
         # Configuration du panier
         self.configurer_panier()
-    
         self.calculer_total()
     
-        # Connection des boutons aux fonctions
+        # Connexion des boutons aux fonctions
         self.ui.search_bar.textChanged.connect(self.rechercher)
         self.ui.btn_actualisation.clicked.connect(self.load)
         self.ui.filter_categorie.currentTextChanged.connect(self.filtrer)
@@ -68,20 +60,42 @@ class MainWindow(QMainWindow):
         self.ui.client_name_text.textChanged.connect(self.information_client)
         self.ui.btn_sprint.clicked.connect(self.impression)
 
-    
     def load(self):
         self.data = test.charger_fichier_excel()
         self.afficher(self.data)
         self.clear_detail()
+
+        # Appel de la fonction de sauvegarde JSON lors du chargement des données
+        if self.data is not None and not self.data.empty:
+            products_db = self.data.to_dict(orient="records")
+            test.sauvegarder_categories_json(products_db)
+
+        # Rechargement dynamique des catégories dans la liste déroulante
+        self.charger_categories()
+
         return self.data
     
     def charger_categories(self):
+        """ Chargement dynamique des catégories depuis le fichier JSON/logique métier. """
+        self.ui.filter_categorie.blockSignals(True)
         self.ui.filter_categorie.clear()
         self.ui.filter_categorie.addItem("Toutes les catégories")
-        categories = self.data["categorie"].unique()
-        for categorie in categories:
+
+        try:
+            data_json = test.charger_categories_json()
+            categories = [cat.get("nom_categorie") for cat in data_json.get("categories", []) if cat.get("nom_categorie")]
+        except Exception:
+            categories = []
+
+        # Fallback si le JSON ne retourne pas de catégories
+        if not categories and self.data is not None and "categorie" in self.data.columns:
+            categories = [str(c) for c in self.data["categorie"].unique() if pd.notna(c)]
+
+        for categorie in sorted(categories):
             self.ui.filter_categorie.addItem(str(categorie))
-    
+
+        self.ui.filter_categorie.blockSignals(False)
+
     def rechercher(self, texte):
         texte = texte.strip().lower()
     
@@ -91,62 +105,46 @@ class MainWindow(QMainWindow):
     
         resultat = []
     
-        # Parcourir toutes les lignes du DataFrame
         for index, ligne in self.data.iterrows():
             trouve = False
-    
-            # Parcourir toutes les colonnes de la ligne
             for valeur in ligne:
                 valeur = str(valeur).lower()
-    
-                # Verifier si le texte recherche est present
                 if texte in valeur:
                     trouve = True
                     break
-    
             if trouve:
                 resultat.append(ligne)
     
-        # Transformer la liste en DataFrame
         resultat = pd.DataFrame(resultat)
-    
-        # Afficher les resultats
         self.afficher(resultat)
         self.clear_detail()
     
     def filtrer(self, valeur):
-        if valeur == "Toutes les catégories":
+        if not valeur or valeur == "Toutes les catégories":
             self.afficher(self.data)
             return
     
         resultat = []
-    
-        # Parcourir les lignes
         for index, ligne in self.data.iterrows():
-    
-            categorie = str(ligne["categorie"])
-    
-            if categorie == valeur:
+            categorie = str(ligne.get("categorie", ""))
+            if categorie.strip().lower() == valeur.strip().lower():
                 resultat.append(ligne)
     
-        # Transformer la liste en DataFrame
         resultat = pd.DataFrame(resultat)
-    
         self.afficher(resultat)
         self.clear_detail()
-    
-    
+
     def afficher(self, data):
         self.data_affichee = data
         colonnes_cachees = ["Numero", "description", "Id"]
 
-        data_affichage = data.drop( columns=colonnes_cachees, errors="ignore" )
+        data_affichage = data.drop(columns=colonnes_cachees, errors="ignore")
 
         self.product_table.setRowCount(0)
         self.product_table.setRowCount(data_affichage.shape[0])
         self.product_table.setColumnCount(data_affichage.shape[1])
 
-        self.product_table.setHorizontalHeaderLabels( data_affichage.columns.astype(str).tolist() )
+        self.product_table.setHorizontalHeaderLabels(data_affichage.columns.astype(str).tolist())
 
         for i in range(data_affichage.shape[0]):
             for j in range(data_affichage.shape[1]):
@@ -155,26 +153,18 @@ class MainWindow(QMainWindow):
                     valeur = ""
 
                 cellule = QTableWidgetItem(str(valeur))
-                self.product_table.setItem( i, j, cellule )
-    
-    # Configuration du Panier  :
-    
+                self.product_table.setItem(i, j, cellule)
+
     def configurer_panier(self):
-    
         self.panier_table.setColumnCount(3)
-    
         self.panier_table.setHorizontalHeaderLabels([
             "Produit",
             "Quantité",
             "Retirer"
         ])
-    
-        self.panier_table.horizontalHeader().setSectionResizeMode(
-            QHeaderView.Stretch
-        )
+        self.panier_table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
     
     def ajouter_au_panier(self, item):
-    
         ligne = item.row()
         produit = self.data_affichee.iloc[ligne]
         nom = str(produit["Nom"])
@@ -255,13 +245,13 @@ class MainWindow(QMainWindow):
             produit = self.panier[ligne]
             self.panier_table.insertRow(ligne)
 
-            # 1. Nom (Texte aligné à gauche et lisible)
+            # 1. Nom
             nom = produit["nom"]
             cellule_nom = QTableWidgetItem(nom)
             cellule_nom.setTextAlignment(Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeft)
             self.panier_table.setItem(ligne, 0, cellule_nom)
 
-            # 2. Quantité (QSpinBox stylisé et bien lisible)
+            # 2. Quantité
             quantite = QSpinBox()
             quantite.setMinimum(1)
             quantite.setMaximum(produit.get("stock"))
@@ -274,18 +264,17 @@ class MainWindow(QMainWindow):
             )
             self.panier_table.setCellWidget(ligne, 1, quantite)
 
-            # 3. Bouton Supprimer (Centré proprement dans un QWidget conteneur pour éviter l'étirement)
+            # 3. Bouton Supprimer
             bouton = QPushButton()
             bouton.setIcon(icon_delete)
             bouton.setIconSize(QSize(16, 16))
-            bouton.setFixedSize(32, 20)  # Taille fixe carrée
+            bouton.setFixedSize(32, 20)
             bouton.setStyleSheet(style_bouton_suppr)
 
             bouton.clicked.connect(
                 lambda _, index=ligne: self.retirer_du_panier(index)
             )
 
-            # Conteneur pour centrer parfaitement le bouton dans sa cellule
             widget_bouton = QWidget()
             layout_bouton = QHBoxLayout(widget_bouton)
             layout_bouton.addWidget(bouton)
@@ -295,13 +284,11 @@ class MainWindow(QMainWindow):
             self.panier_table.setCellWidget(ligne, 2, widget_bouton)
 
     def vider_panier(self):
-        for ligne in range(len(self.panier)):
-            self.panier.pop()
+        self.panier.clear()
         self.afficher_panier()
         self.calculer_total()
         self.ui.client_name_text.setText('')
         self.ui.client_number_text.setText('')
-    
     
     def modifier_quantite(self, index, valeur):
         self.panier[index]["quantite"] = valeur
@@ -313,22 +300,11 @@ class MainWindow(QMainWindow):
         self.calculer_total()
     
     def calculer_total(self):
-        total = 0
-        for produit in self.panier:
-            prix = produit["prix"]
-            quantite = produit["quantite"]
-            total = total + (prix * quantite)
-    
-        self.ui.panier_total_label.setText(
-            f"Total : {total:,.0f} FCFA"
-        )
+        total = sum(p["prix"] * p["quantite"] for p in self.panier)
+        self.ui.panier_total_label.setText(f"Total : {total:,.0f} FCFA")
 
-    # Pour les details et la description : 
-    
     def afficher_details(self, item):
         ligne = item.row()
-
-        # Recupere le produit dans la dataFrame
         produit = self.data_affichee.iloc[ligne]
 
         nom = produit["Nom"]
@@ -336,9 +312,9 @@ class MainWindow(QMainWindow):
         prix = produit["Prix_v"]
         description = produit["description"]
 
-        self.ui.product_name.setText("Nom : "+str(nom))
-        self.ui.product_quantite.setText("Quantité : "+str(stock))
-        self.ui.product_cell_price.setText("Prix : "+str(prix) + " FCFA")
+        self.ui.product_name.setText("Nom : " + str(nom))
+        self.ui.product_quantite.setText("Quantité : " + str(stock))
+        self.ui.product_cell_price.setText("Prix : " + str(prix) + " FCFA")
         self.ui.desctiption_text.setText(str(description))
 
     def clear_detail(self):
@@ -347,30 +323,22 @@ class MainWindow(QMainWindow):
         self.ui.product_cell_price.setText("Prix : ")
         self.ui.desctiption_text.setText('')
 
-    def information_client(self, texte) :
+    def information_client(self, texte):
         self.client_name = texte.strip().lower()
         return self.client_name
 
-    # Validation du paiement 
     def paiement(self):
         if len(self.panier) == 0:
-            QMessageBox.warning(
-                self,
-                "Panier vide",
-                "Le panier est vide."
-            )
+            QMessageBox.warning(self, "Panier vide", "Le panier est vide.")
             return
 
         produits_vendus = pd.DataFrame(self.panier)
-
-        produits_vendus = produits_vendus.rename(
-            columns={
-                "quantite": "quantite_vendue"
-            }
-        )
+        produits_vendus = produits_vendus.rename(columns={"quantite": "quantite_vendue"})
+        
         numero_facture = tg.generer_id_vente()
-        chemin ="facture_"+numero_facture+".pdf"
+        chemin = "facture_" + numero_facture + ".pdf"
 
+        # 1. Génération du PDF de facture
         test.generer_facture_pdf(
             produits_vendus,
             chemin,
@@ -381,24 +349,100 @@ class MainWindow(QMainWindow):
             colonne_quantite="quantite_vendue"
         )
 
-        QMessageBox.information(
-            self,
-            "Paiement",
-            "La facture a été générée avec succès."
-        )
+        # 2. Mise à jour des fichiers JSON (ventes et dashboard)
+        self.enregistrer_vente_json(numero_facture)
+        self.mettre_a_jour_dashboard_json()
+
+        QMessageBox.information(self, "Paiement", "La facture a été générée et les données ont été mises à jour.")
         self.clear_detail()
         self.vider_panier()
 
-    def impression(self) :
-        ...
+    def enregistrer_vente_json(self, id_vente):
+        """ Enregistre la transaction courante dans ventes.json avec un 's' """
+        from datetime import datetime
+        import json
+
+        fichier_ventes = "ventes.json"
+        ventes = []
+
+        if os.path.exists(fichier_ventes):
+            try:
+                with open(fichier_ventes, "r", encoding="utf-8") as f:
+                    ventes = json.load(f)
+            except Exception:
+                ventes = []
+
+        total_vente = sum(p["prix"] * p["quantite"] for p in self.panier)
+
+        nouvelle_vente = {
+            "id_vente": id_vente,
+            "date": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            "client": self.client_name,
+            "total": total_vente,
+            "articles": self.panier
+        }
+
+        ventes.append(nouvelle_vente)
+
+        with open(fichier_ventes, "w", encoding="utf-8") as f:
+            json.dump(ventes, f, ensure_ascii=False, indent=4)
+
+    def mettre_a_jour_dashboard_json(self):
+        """ Agrège l'historique de ventes.json et met à jour exploration/dashboard_data.json """
+        import json
+        from datetime import datetime
+
+        fichier_ventes = "ventes.json"
+        
+        # Création du dossier exploration s'il n'existe pas encore
+        dossier_exploration = "exploration"
+        os.makedirs(dossier_exploration, exist_ok=True)
+        fichier_dashboard = os.path.join(dossier_exploration, "dashboard_data.json")
+
+        if not os.path.exists(fichier_ventes):
+            return
+
+        try:
+            with open(fichier_ventes, "r", encoding="utf-8") as f:
+                ventes = json.load(f)
+        except Exception:
+            return
+
+        # Calculs d'agrégation
+        total_recette = sum(v.get("total", 0) for v in ventes)
+        nb_ventes = len(ventes)
+        
+        ventes_par_date = {}
+        ventes_par_produit = {}
+
+        for v in ventes:
+            date_str = v.get("date", "").split(" ")[0]
+            if date_str:
+                ventes_par_date[date_str] = ventes_par_date.get(date_str, 0) + v.get("total", 0)
+
+            for art in v.get("articles", []):
+                nom_p = art.get("nom")
+                qte = art.get("quantite", 0)
+                if nom_p:
+                    ventes_par_produit[nom_p] = ventes_par_produit.get(nom_p, 0) + qte
+
+        data_dashboard = {
+            "derniere_mise_a_jour": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            "total_recette": total_recette,
+            "nombre_ventes": nb_ventes,
+            "ventes_par_date": ventes_par_date,
+            "ventes_par_produit": ventes_par_produit
+        }
+
+        with open(fichier_dashboard, "w", encoding="utf-8") as f:
+            json.dump(data_dashboard, f, ensure_ascii=False, indent=4)
+
+    def impression(self):
+        pass
 
 if __name__ == "__main__":
-
     app = QApplication(sys.argv)
     widget = MainWindow()
-    widget.ui.product_table.horizontalHeader().setSectionResizeMode(
-        QHeaderView.Stretch
-    )
+    widget.ui.product_table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
     widget.show()
     sys.exit(app.exec())
-    

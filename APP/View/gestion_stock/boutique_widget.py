@@ -1,6 +1,8 @@
-
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit, QComboBox, QPushButton, QTableWidget, QTableWidgetItem, QHeaderView, QFrame, QAbstractItemView
+from PySide6.QtWidgets import (
+    QWidget, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit, QComboBox,
+    QPushButton, QTableWidget, QTableWidgetItem, QHeaderView, QFrame, QAbstractItemView
+)
 
 from gestion_stock.boutique_logique import BoutiqueController
 
@@ -11,21 +13,20 @@ class BoutiqueWidget(QWidget):
         self.controller = BoutiqueController(self)
 
     def setup_ui(self):
-        # Layout principal de la page Boutique
         self.main_layout = QVBoxLayout(self)
         self.main_layout.setContentsMargins(15, 15, 15, 15)
         self.main_layout.setSpacing(15)
 
-        # 1. Cartes d'indicateurs rapides (KPIs)
+        # 1. KPIs
         self.setup_kpi_cards()
 
-        # 2. Barre d'outils et de filtres
+        # 2. Barre d'outils
         self.setup_toolbar()
 
         # 3. Tableau des produits
         self.setup_table()
 
-        # Application du style spécifique à cette vue
+        # Styles
         self.apply_styles()
 
     def setup_kpi_cards(self):
@@ -71,16 +72,29 @@ class BoutiqueWidget(QWidget):
         self.search_input.setPlaceholderText("Rechercher dans la boutique...")
         self.search_input.setObjectName("searchBoutique")
 
-        # Filtre Catégorie
+        # Filtres
         self.combo_filter = QComboBox()
-        self.combo_filter.addItems(["Toutes les catégories", "Ordinateur", "Téléphone", "Écran"])
+        self.combo_filter.addItems(["Toutes les catégories"])
 
-        # Bouton Ajouter Produit au Stock
+        self.combo_status = QComboBox()
+        self.combo_status.addItems([
+            "Tous les statuts",
+            "En Stock",
+            "Stock Faible",
+            "Rupture"
+        ])
+
+        # Boutons
+        self.btn_refresh = QPushButton("Actualiser")
+        self.btn_refresh.setObjectName("btnRefresh")
+
         self.btn_add_product = QPushButton("+ Nouveau Produit")
         self.btn_add_product.setObjectName("btnAddProduct")
 
         layout.addWidget(self.combo_filter)
+        layout.addWidget(self.combo_status)
         layout.addWidget(self.search_input, stretch=1)
+        layout.addWidget(self.btn_refresh)
         layout.addWidget(self.btn_add_product)
 
         self.main_layout.addWidget(toolbar_frame)
@@ -89,16 +103,29 @@ class BoutiqueWidget(QWidget):
         self.table_products = QTableWidget()
         self.table_products.setObjectName("boutiqueTable")
         
-        # Colonnes principales
-        headers = ["ID", "Nom du Produit", "Catégorie", "Stock Boutique", "Prix Vente", "Statut", "Actions"]
+        # En-têtes avec la Date (11 colonnes au total)
+        headers = [
+            "ID", 
+            "Date",
+            "Nom du Produit", 
+            "Catégorie", 
+            "Prix Achat", 
+            "Prix Vente", 
+            "Prix Réduit", 
+            "Quantité", 
+            "Seuil Alerte", 
+            "Statut", 
+            "Actions"
+        ]
         self.table_products.setColumnCount(len(headers))
         self.table_products.setHorizontalHeaderLabels(headers)
 
-        # Ajustement des colonnes
         header = self.table_products.horizontalHeader()
         header.setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
-        header.setSectionResizeMode(0, QHeaderView.ResizeMode.ResizeToContents)
-        header.setSectionResizeMode(3, QHeaderView.ResizeMode.ResizeToContents)
+        header.setSectionResizeMode(0, QHeaderView.ResizeMode.ResizeToContents) # ID
+        header.setSectionResizeMode(1, QHeaderView.ResizeMode.ResizeToContents) # Date
+        header.setSectionResizeMode(7, QHeaderView.ResizeMode.ResizeToContents) # Quantité
+        header.setSectionResizeMode(8, QHeaderView.ResizeMode.ResizeToContents) # Seuil Alerte
 
         self.table_products.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         self.table_products.setAlternatingRowColors(True)
@@ -127,6 +154,22 @@ class BoutiqueWidget(QWidget):
             }
             #searchBoutique:focus, QComboBox:focus {
                 border: 1px solid #087fc9;
+            }
+            #btnRefresh {
+                background-color: #303030;
+                color: #ffffff;
+                font-weight: bold;
+                border: 1px solid #414141;
+                border-radius: 6px;
+                padding: 6px 14px;
+                min-height: 28px;
+            }
+            #btnRefresh:hover { 
+                background-color: #3d3d3d; 
+                border-color: #555555;
+            }
+            #btnRefresh:pressed { 
+                background-color: #252525; 
             }
             #btnAddProduct {
                 background-color: #087fc9;

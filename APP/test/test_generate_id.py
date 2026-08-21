@@ -24,7 +24,7 @@ def generer_id_vente():
     jour = date.strftime("%d")
     mois = date.strftime("%m")
     annee = date.strftime("%Y")
-
+    
     numero = str(numero_vente).zfill(2)
 
     id_vente = numero + jour + mois + annee

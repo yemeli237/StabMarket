@@ -1,0 +1,1136 @@
+{
+    "metadata": {
+        "date_export": "2026-08-21 15:58:27",
+        "nombre_total_categories": 7,
+        "nombre_total_produits": 116
+    },
+    "categories": [
+        {
+            "nom_categorie": "Boitier DD",
+            "total_produits": 106,
+            "total_quantite_stock": 216,
+            "valeur_stock_vente": 2542500.0,
+            "valeur_stock_achat": 0.0,
+            "nb_produits_alerte": 95,
+            "nb_produits_rupture": 1,
+            "produits": [
+                {
+                    "ref": "PROD-20260330102508",
+                    "nom": "Hp USB external dvdrw",
+                    "date": "2026-03-30",
+                    "stock": 25,
+                    "prix_vente": 15000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260330102848",
+                    "nom": "8GB 1Rx8 PC4-2133P-UA1-10",
+                    "date": "2026-03-30",
+                    "stock": 10,
+                    "prix_vente": 16000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260330103245",
+                    "nom": "4gb 1rx16 pc4 3200aa uco 11",
+                    "date": "2026-03-30",
+                    "stock": 1,
+                    "prix_vente": 12000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260330103924",
+                    "nom": "8gb 1rx8 pc4 2400 ua2 11",
+                    "date": "2026-03-30",
+                    "stock": 15,
+                    "prix_vente": 16000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260330104622",
+                    "nom": "4gb 1rx8 pc3l 12800s 11 12 b4",
+                    "date": "2026-03-30",
+                    "stock": 2,
+                    "prix_vente": 12000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260330104858",
+                    "nom": "4gb 1rx8 pc3l 12800s 11 13 b4",
+                    "date": "2026-03-30",
+                    "stock": 5,
+                    "prix_vente": 12000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260330105331",
+                    "nom": "4gb 1rx8 pc3l 12800s 11 13 b3",
+                    "date": "2026-03-30",
+                    "stock": 0,
+                    "prix_vente": 12000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260330105506",
+                    "nom": "4gb 1rx8 pc4 2133p sao 11",
+                    "date": "2026-03-30",
+                    "stock": 1,
+                    "prix_vente": 12000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260330105632",
+                    "nom": "4gb 2rx8 pc3 12800s 11 11 f3",
+                    "date": "2026-03-30",
+                    "stock": 1,
+                    "prix_vente": 12000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260330105811",
+                    "nom": "4gb 2rx8 pc3 10600s 9 10 f2 1333",
+                    "date": "2026-03-30",
+                    "stock": 1,
+                    "prix_vente": 12000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260330110008",
+                    "nom": "4gb 1rx8 pc3l 12800s 11 11 b2",
+                    "date": "2026-03-30",
+                    "stock": 3,
+                    "prix_vente": 12000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260330111634",
+                    "nom": "8gb 1rx8  pc4 2400t ua2 11",
+                    "date": "2026-03-30",
+                    "stock": 6,
+                    "prix_vente": 16000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260330111826",
+                    "nom": "4gb 1rx16 pc4 3200aa uco 11",
+                    "date": "2026-03-30",
+                    "stock": 1,
+                    "prix_vente": 12000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260330112444",
+                    "nom": "sddptqd 512g 1012 512gb ssd",
+                    "date": "2026-03-30",
+                    "stock": 1,
+                    "prix_vente": 30000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260330120755",
+                    "nom": "cavo ls e37bp 128gb",
+                    "date": "2026-03-30",
+                    "stock": 1,
+                    "prix_vente": 7000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260330121347",
+                    "nom": "2.5''hdd external case",
+                    "date": "2026-03-30",
+                    "stock": 1,
+                    "prix_vente": 3000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260330121601",
+                    "nom": "toshiba usb 3.0 mobile hard drive",
+                    "date": "2026-03-30",
+                    "stock": 1,
+                    "prix_vente": 5000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260330121832",
+                    "nom": "hd splitter 1x4",
+                    "date": "2026-03-30",
+                    "stock": 1,
+                    "prix_vente": 16000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260330122410",
+                    "nom": "kesu k103",
+                    "date": "2026-03-30",
+                    "stock": 1,
+                    "prix_vente": 7000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260330123636",
+                    "nom": "hp bleutooth &wireless dual model mouse",
+                    "date": "2026-03-30",
+                    "stock": 2,
+                    "prix_vente": 4000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260330124239",
+                    "nom": "laptop stand",
+                    "date": "2026-03-30",
+                    "stock": 6,
+                    "prix_vente": 5000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260330124654",
+                    "nom": "hpp ci03 68 t 3s1p",
+                    "date": "2026-03-30",
+                    "stock": 2,
+                    "prix_vente": 15000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260330125106",
+                    "nom": "high speed hd cable",
+                    "date": "2026-03-30",
+                    "stock": 1,
+                    "prix_vente": 10000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260330125502",
+                    "nom": "hdtv cable",
+                    "date": "2026-03-30",
+                    "stock": 1,
+                    "prix_vente": 2000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260330132600",
+                    "nom": "high speed hdmi cable",
+                    "date": "2026-03-30",
+                    "stock": 1,
+                    "prix_vente": 2000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260330132713",
+                    "nom": "french keyboard layout",
+                    "date": "2026-03-30",
+                    "stock": 7,
+                    "prix_vente": 1000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260330132754",
+                    "nom": "english keyboard",
+                    "date": "2026-03-30",
+                    "stock": 3,
+                    "prix_vente": 1000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260330132843",
+                    "nom": "usb 3.0 to sata cable",
+                    "date": "2026-03-30",
+                    "stock": 1,
+                    "prix_vente": 4000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260330133159",
+                    "nom": "usb virtual 7.1 channel sound adapter",
+                    "date": "2026-03-30",
+                    "stock": 3,
+                    "prix_vente": 2000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260330133415",
+                    "nom": "adaptor plugs",
+                    "date": "2026-03-30",
+                    "stock": 7,
+                    "prix_vente": 500.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260330135309",
+                    "nom": "e 104413 style",
+                    "date": "2026-03-30",
+                    "stock": 1,
+                    "prix_vente": 1500.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260330135551",
+                    "nom": "hotron e246588",
+                    "date": "2026-03-30",
+                    "stock": 1,
+                    "prix_vente": 1500.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260330142842",
+                    "nom": "premium high speed /hec",
+                    "date": "2026-03-30",
+                    "stock": 1,
+                    "prix_vente": 1500.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260330143053",
+                    "nom": "high speed hdmtm cable",
+                    "date": "2026-03-30",
+                    "stock": 2,
+                    "prix_vente": 1500.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260331085755",
+                    "nom": "sucofindo",
+                    "date": "2026-03-31",
+                    "stock": 1,
+                    "prix_vente": 1500.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260331090142",
+                    "nom": "pvc insulated227 iec 52 (rvv)",
+                    "date": "2026-03-31",
+                    "stock": 1,
+                    "prix_vente": 1500.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260331090425",
+                    "nom": "volex vac5s sm 2.5a 125v-",
+                    "date": "2026-03-31",
+                    "stock": 1,
+                    "prix_vente": 1500.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260331090608",
+                    "nom": "caution insert securely",
+                    "date": "2026-03-31",
+                    "stock": 1,
+                    "prix_vente": 1500.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260331090936",
+                    "nom": "121565-001 hpi1322",
+                    "date": "2026-03-31",
+                    "stock": 1,
+                    "prix_vente": 1500.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260331091330",
+                    "nom": "vde kema-keur",
+                    "date": "2026-03-31",
+                    "stock": 1,
+                    "prix_vente": 1500.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260331091623",
+                    "nom": "sci-tech-a(cyx)",
+                    "date": "2026-03-31",
+                    "stock": 6,
+                    "prix_vente": 1500.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260331093654",
+                    "nom": "hka09019047-6u",
+                    "date": "2026-03-31",
+                    "stock": 1,
+                    "prix_vente": 1500.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260331094549",
+                    "nom": "la130pm121",
+                    "date": "2026-03-31",
+                    "stock": 1,
+                    "prix_vente": 7000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260331095313",
+                    "nom": "la65nm190lps",
+                    "date": "2026-03-31",
+                    "stock": 1,
+                    "prix_vente": 7000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260331095931",
+                    "nom": "6607469401",
+                    "date": "2026-03-31",
+                    "stock": 1,
+                    "prix_vente": 7000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260331100207",
+                    "nom": "adp-65jhhb",
+                    "date": "2026-03-31",
+                    "stock": 1,
+                    "prix_vente": 7000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260331100343",
+                    "nom": "adp 65jh bb",
+                    "date": "2026-03-31",
+                    "stock": 1,
+                    "prix_vente": 7000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260331100919",
+                    "nom": "adp -65vh  b",
+                    "date": "2026-03-31",
+                    "stock": 1,
+                    "prix_vente": 7000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260331101300",
+                    "nom": "tpn-aa06",
+                    "date": "2026-03-31",
+                    "stock": 2,
+                    "prix_vente": 6000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260331101628",
+                    "nom": "tpn-la16",
+                    "date": "2026-03-31",
+                    "stock": 1,
+                    "prix_vente": 6000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260331102648",
+                    "nom": "wc nxboagc8n8um",
+                    "date": "2026-03-31",
+                    "stock": 1,
+                    "prix_vente": 5000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260331102928",
+                    "nom": "sk90a195231",
+                    "date": "2026-03-31",
+                    "stock": 1,
+                    "prix_vente": 6000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260331103154",
+                    "nom": "wf1r227sytlboa",
+                    "date": "2026-03-31",
+                    "stock": 1,
+                    "prix_vente": 5000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260331103536",
+                    "nom": "adlx65ylc3a",
+                    "date": "2026-03-31",
+                    "stock": 2,
+                    "prix_vente": 8000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260331103713",
+                    "nom": "adlx65ylc2d",
+                    "date": "2026-03-31",
+                    "stock": 1,
+                    "prix_vente": 8000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260331104444",
+                    "nom": "wcnxdob1r6ifkh",
+                    "date": "2026-03-31",
+                    "stock": 1,
+                    "prix_vente": 5000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260331104543",
+                    "nom": "serries tpc-la57",
+                    "date": "2026-03-31",
+                    "stock": 2,
+                    "prix_vente": 8000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260331104905",
+                    "nom": "wasovobhhx79",
+                    "date": "2026-03-31",
+                    "stock": 1,
+                    "prix_vente": 5000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260331105343",
+                    "nom": "wcwvuoaar5fcko",
+                    "date": "2026-03-31",
+                    "stock": 1,
+                    "prix_vente": 5000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260331105531",
+                    "nom": "a11-065n1a",
+                    "date": "2026-03-31",
+                    "stock": 2,
+                    "prix_vente": 5000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260331111442",
+                    "nom": "sadp-65kb d",
+                    "date": "2026-03-31",
+                    "stock": 1,
+                    "prix_vente": 5000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260331111542",
+                    "nom": "pa-1650-02",
+                    "date": "2026-03-31",
+                    "stock": 1,
+                    "prix_vente": 5000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260331111728",
+                    "nom": "pa-1650-68",
+                    "date": "2026-03-31",
+                    "stock": 1,
+                    "prix_vente": 5000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260331111819",
+                    "nom": "pa-1650-90",
+                    "date": "2026-03-31",
+                    "stock": 1,
+                    "prix_vente": 5000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260331112032",
+                    "nom": "adlx65nlc20",
+                    "date": "2026-03-31",
+                    "stock": 1,
+                    "prix_vente": 7000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260331112143",
+                    "nom": "adlx90ncc2a",
+                    "date": "2026-03-31",
+                    "stock": 1,
+                    "prix_vente": 10000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260331112317",
+                    "nom": "sadp-65kba",
+                    "date": "2026-03-31",
+                    "stock": 1,
+                    "prix_vente": 5000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260331113422",
+                    "nom": "ha65ns5-00",
+                    "date": "2026-03-31",
+                    "stock": 1,
+                    "prix_vente": 5000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260331113551",
+                    "nom": "fa090ls1-01",
+                    "date": "2026-03-31",
+                    "stock": 1,
+                    "prix_vente": 7000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260331113728",
+                    "nom": "fa45ne1-00",
+                    "date": "2026-03-31",
+                    "stock": 1,
+                    "prix_vente": 7000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260331114017",
+                    "nom": "soy-1200200us-063",
+                    "date": "2026-03-31",
+                    "stock": 2,
+                    "prix_vente": 3000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260331114202",
+                    "nom": "yh-2120",
+                    "date": "2026-03-31",
+                    "stock": 1,
+                    "prix_vente": 3500.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260331114258",
+                    "nom": "da-48q12",
+                    "date": "2026-03-31",
+                    "stock": 1,
+                    "prix_vente": 5000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260331114409",
+                    "nom": "120w",
+                    "date": "2026-03-31",
+                    "stock": 1,
+                    "prix_vente": 5000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260331125838",
+                    "nom": "mouse m520",
+                    "date": "2026-03-31",
+                    "stock": 1,
+                    "prix_vente": 3000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260331130135",
+                    "nom": "moc9ul",
+                    "date": "2026-03-31",
+                    "stock": 1,
+                    "prix_vente": 3000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260331130311",
+                    "nom": "m-k6urbk/rs",
+                    "date": "2026-03-31",
+                    "stock": 1,
+                    "prix_vente": 3000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260331130927",
+                    "nom": "msu0939x",
+                    "date": "2026-03-31",
+                    "stock": 1,
+                    "prix_vente": 3000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260331131402",
+                    "nom": "optical mouse",
+                    "date": "2026-03-31",
+                    "stock": 1,
+                    "prix_vente": 2500.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260331132204",
+                    "nom": "cn-odv0rh-71616-6af-0qn6",
+                    "date": "2026-03-31",
+                    "stock": 1,
+                    "prix_vente": 3000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260331132527",
+                    "nom": "cn-0dv0rh-lo300-86d-100l",
+                    "date": "2026-03-31",
+                    "stock": 1,
+                    "prix_vente": 3000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260401090031",
+                    "nom": "sapphire",
+                    "date": "2026-04-01",
+                    "stock": 1,
+                    "prix_vente": 15000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260401090321",
+                    "nom": "premuim",
+                    "date": "2026-04-01",
+                    "stock": 1,
+                    "prix_vente": 150000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260401091121",
+                    "nom": "asus inpiring innovation persistent perfection",
+                    "date": "2026-04-01",
+                    "stock": 1,
+                    "prix_vente": 150000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260401092646",
+                    "nom": "w01001 1615",
+                    "date": "2026-04-01",
+                    "stock": 1,
+                    "prix_vente": 80000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260401092802",
+                    "nom": "xbox360",
+                    "date": "2026-04-01",
+                    "stock": 1,
+                    "prix_vente": 0.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260401093016",
+                    "nom": "ps3",
+                    "date": "2026-04-01",
+                    "stock": 1,
+                    "prix_vente": 0.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260401093444",
+                    "nom": "playstation vr vr headset",
+                    "date": "2026-04-01",
+                    "stock": 1,
+                    "prix_vente": 0.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260401094110",
+                    "nom": "wef12210233",
+                    "date": "2026-04-01",
+                    "stock": 1,
+                    "prix_vente": 0.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260401094416",
+                    "nom": "e2014hf",
+                    "date": "2026-04-01",
+                    "stock": 1,
+                    "prix_vente": 20000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260401095546",
+                    "nom": "e2214hb",
+                    "date": "2026-04-01",
+                    "stock": 1,
+                    "prix_vente": 0.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260401095922",
+                    "nom": "hp probook640g2",
+                    "date": "2026-04-01",
+                    "stock": 3,
+                    "prix_vente": 120000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260401100029",
+                    "nom": "hp probook 640g3",
+                    "date": "2026-04-01",
+                    "stock": 1,
+                    "prix_vente": 140000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260401100343",
+                    "nom": "hp chromebook 14ag5",
+                    "date": "2026-04-01",
+                    "stock": 1,
+                    "prix_vente": 45000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260401100950",
+                    "nom": "dell chromrbook 113180",
+                    "date": "2026-04-01",
+                    "stock": 1,
+                    "prix_vente": 45000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260401101821",
+                    "nom": "samsung chromebook",
+                    "date": "2026-04-01",
+                    "stock": 1,
+                    "prix_vente": 0.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260401102149",
+                    "nom": "hp spectre13-ac013dx",
+                    "date": "2026-04-01",
+                    "stock": 1,
+                    "prix_vente": 0.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260401103700",
+                    "nom": "macbook air a1369",
+                    "date": "2026-04-01",
+                    "stock": 1,
+                    "prix_vente": 0.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260401104351",
+                    "nom": "macbook air a1370",
+                    "date": "2026-04-01",
+                    "stock": 1,
+                    "prix_vente": 0.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260401115914",
+                    "nom": "macbook pro",
+                    "date": "2026-04-01",
+                    "stock": 1,
+                    "prix_vente": 0.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260402083859",
+                    "nom": "rj45-2m",
+                    "date": "2026-04-02",
+                    "stock": 7,
+                    "prix_vente": 2000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260402084022",
+                    "nom": "rj45-1m",
+                    "date": "2026-04-02",
+                    "stock": 10,
+                    "prix_vente": 2000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260402084408",
+                    "nom": "18awgx3c",
+                    "date": "2026-04-02",
+                    "stock": 2,
+                    "prix_vente": 2000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260402084454",
+                    "nom": "10a250v",
+                    "date": "2026-04-02",
+                    "stock": 1,
+                    "prix_vente": 2000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260402084553",
+                    "nom": "tyco",
+                    "date": "2026-04-02",
+                    "stock": 1,
+                    "prix_vente": 2000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260402084720",
+                    "nom": "e246588",
+                    "date": "2026-04-02",
+                    "stock": 1,
+                    "prix_vente": 2000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                }
+            ],
+            "prix_moyen_vente": 12193.4
+        },
+        {
+            "nom_categorie": "Chargeur Mac",
+            "total_produits": 1,
+            "total_quantite_stock": 1,
+            "valeur_stock_vente": 15000.0,
+            "valeur_stock_achat": 0.0,
+            "nb_produits_alerte": 1,
+            "nb_produits_rupture": 0,
+            "produits": [
+                {
+                    "ref": "PROD-20260330121139",
+                    "nom": "chargeur macbook app 16.5v3.65a 60w",
+                    "date": "2026-03-30",
+                    "stock": 1,
+                    "prix_vente": 15000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                }
+            ],
+            "prix_moyen_vente": 15000.0
+        },
+        {
+            "nom_categorie": "Dongle BT",
+            "total_produits": 1,
+            "total_quantite_stock": 1,
+            "valeur_stock_vente": 7000.0,
+            "valeur_stock_achat": 0.0,
+            "nb_produits_alerte": 1,
+            "nb_produits_rupture": 0,
+            "produits": [
+                {
+                    "ref": "PROD-20260330122207",
+                    "nom": "Aufa bt51 bluetooth driver free",
+                    "date": "2026-03-30",
+                    "stock": 1,
+                    "prix_vente": 7000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                }
+            ],
+            "prix_moyen_vente": 7000.0
+        },
+        {
+            "nom_categorie": "Dongle WIFI",
+            "total_produits": 1,
+            "total_quantite_stock": 1,
+            "valeur_stock_vente": 5000.0,
+            "valeur_stock_achat": 0.0,
+            "nb_produits_alerte": 1,
+            "nb_produits_rupture": 0,
+            "produits": [
+                {
+                    "ref": "PROD-20260330122903",
+                    "nom": "wifi +wireless 4.2 usb adapter",
+                    "date": "2026-03-30",
+                    "stock": 1,
+                    "prix_vente": 5000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                }
+            ],
+            "prix_moyen_vente": 5000.0
+        },
+        {
+            "nom_categorie": "Projecteur",
+            "total_produits": 1,
+            "total_quantite_stock": 1,
+            "valeur_stock_vente": 65000.0,
+            "valeur_stock_achat": 0.0,
+            "nb_produits_alerte": 1,
+            "nb_produits_rupture": 0,
+            "produits": [
+                {
+                    "ref": "PROD-20260330123149",
+                    "nom": "projector multimedia",
+                    "date": "2026-03-30",
+                    "stock": 1,
+                    "prix_vente": 65000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                }
+            ],
+            "prix_moyen_vente": 65000.0
+        },
+        {
+            "nom_categorie": "ACCESSOIRES LAPTOP",
+            "total_produits": 6,
+            "total_quantite_stock": 948,
+            "valeur_stock_vente": 6658000.0,
+            "valeur_stock_achat": 0.0,
+            "nb_produits_alerte": 1,
+            "nb_produits_rupture": 0,
+            "produits": [
+                {
+                    "ref": "PROD-20260316115735",
+                    "nom": "CABLE HDMI",
+                    "date": "2026-03-16",
+                    "stock": 3,
+                    "prix_vente": 6000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260316115850",
+                    "nom": "CABLE HDMI",
+                    "date": "2026-03-16",
+                    "stock": 9,
+                    "prix_vente": 10000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260316120445",
+                    "nom": "CARTE MÉMOIRE",
+                    "date": "2026-03-16",
+                    "stock": 63,
+                    "prix_vente": 5000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260316121140",
+                    "nom": "CARTE MÉMOIRE",
+                    "date": "2026-03-16",
+                    "stock": 125,
+                    "prix_vente": 0.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260316141142",
+                    "nom": "DISQUE DUR DESKTOP HDD",
+                    "date": "2026-03-16",
+                    "stock": 499,
+                    "prix_vente": 10000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260316141331",
+                    "nom": "DISQUE DUR DESKTOP HDD",
+                    "date": "2026-03-16",
+                    "stock": 249,
+                    "prix_vente": 5000.0,
+                    "prix_achat": 0.0,
+                    "statut": null
+                }
+            ],
+            "prix_moyen_vente": 6000.0
+        },
+        {
+            "nom_categorie": "Périphérique",
+            "total_produits": 0,
+            "total_quantite_stock": 0,
+            "valeur_stock_vente": 0.0,
+            "valeur_stock_achat": 0.0,
+            "nb_produits_alerte": 0,
+            "nb_produits_rupture": 0,
+            "produits": [],
+            "prix_moyen_vente": 0.0
+        }
+    ]
+}
