@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 
 import os
+import json
 from PySide6.QtCore import (QCoreApplication, QMetaObject, Qt, QSize)
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QFrame, QFormLayout,
@@ -8,16 +9,15 @@ from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QFrame, QFormLayout
     QMenuBar, QPushButton, QSizePolicy, QSpacerItem, QStatusBar,
     QStackedWidget, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
 
-# Pour les ui externe : 
-# Boutique Admin
+# Modules internes
+from auth.login_widget import LoginWidget
 from gestion_stock.boutique_widget import BoutiqueWidget
 from gestion_stock.magasin_widget import MagasinWidget
 from gestion_stock.magasin_logique import MagasinController
 from gestion_stock.categorie_widget import CategorieWidget
 from gestion_stock.categorie_logique import CategorieController
+from exploration.exploration_main_widget import ExplorationMainWidget
 
-# Exploration
-# from exploration.exploration_main_widget import ExplorationMainWidget
 
 class Ui_MainWindow(object):
     def setupUi(self, MainWindow):
@@ -25,7 +25,7 @@ class Ui_MainWindow(object):
             MainWindow.setObjectName(u"MainWindow")
         MainWindow.resize(1280, 800)
 
-        # ------------------- STYLESHEET (Thème Sombre & Harmonisé) -------------------
+        #  STYLESHEET 
         MainWindow.setStyleSheet(u"""
             QMainWindow {
                 background-color: #1e1e1e;
@@ -36,7 +36,7 @@ class Ui_MainWindow(object):
                 font-size: 13px;
             }
 
-            /* --- SIDEBAR PRINCIPALE (EXTRÊME GAUCHE) --- */
+            /* --- SIDEBAR PRINCIPALE --- */
             #sidebar {
                 background-color: #181818;
                 border: none;
@@ -55,7 +55,7 @@ class Ui_MainWindow(object):
                 background-color: #087fc9;
             }
 
-            /* --- SUBMENU SIDEBAR (PAGE AJOUT DE DONNÉES) --- */
+            /* --- SUBMENU SIDEBAR --- */
             #submenu_sidebar {
                 background-color: #181818;
                 border-right: 1px solid #2d2d2d;
@@ -79,7 +79,7 @@ class Ui_MainWindow(object):
                 color: #ffffff;
             }
 
-            /* --- BARRE DE RECHERCHE, FILTRE & BOUTONS D'ACTION --- */
+            /* --- BARRE DE RECHERCHE, FILTRE & BOUTONS --- */
             #fonction_container {
                 background-color: #252525;
                 border: 1px solid #303030;
@@ -127,7 +127,7 @@ class Ui_MainWindow(object):
             #btn_sprint:hover, #btn_actualisation:hover { background-color: #0b91df; }
             #btn_sprint:pressed, #btn_actualisation:pressed { background-color: #066ba8; }
 
-            /* --- GRAND BOUTON VALIDER PAIEMENT --- */
+            /* --- BOUTON VALIDER PAIEMENT --- */
             #btn_valid_shop {
                 background-color: #087fc9;
                 color: #ffffff;
@@ -242,7 +242,7 @@ class Ui_MainWindow(object):
         self.main_hlayout.setSpacing(0)
         self.main_hlayout.setContentsMargins(0, 0, 0, 0)
 
-        # ------------------- SIDEBAR D'ICÔNES (À GAUCHE) -------------------
+        #  SIDEBAR 
         self.sidebar = QFrame(self.centralwidget)
         self.sidebar.setObjectName(u"sidebar")
         self.sidebar.setFixedWidth(60)
@@ -275,7 +275,6 @@ class Ui_MainWindow(object):
         self.btn_cart.setIcon(icon_cart)
         self.btn_cart.setIconSize(icon_size)
         self.btn_cart.setCheckable(True)
-        self.btn_cart.setChecked(True)
 
         self.sidebar_layout.addWidget(self.btn_dashboard)
         self.sidebar_layout.addWidget(self.btn_add)
@@ -299,29 +298,30 @@ class Ui_MainWindow(object):
 
         self.main_hlayout.addWidget(self.sidebar)
 
-        # ------------------- STACKED WIDGET (CONTENU PRINCIPAL) -------------------
+        #  STACKED WIDGET PRINCIPAL 
         self.stacked_widget = QStackedWidget(self.centralwidget)
-        
-        # --- PAGE 1: CAISSE / PRODUITS / PANIER ---
+
+        # PAGE LOGIN (INDEX 0)
+        self.page_login = LoginWidget()
+        self.page_login.login_success.connect(self.on_login_success)
+
+        #  PAGE CAISSE (INDEX 1)
         self.page_cart = QWidget()
         self.page_cart_layout = QVBoxLayout(self.page_cart)
         self.page_cart_layout.setContentsMargins(12, 12, 12, 12)
         self.page_cart_layout.setSpacing(12)
 
-        # Container Haut (Produits + Panier)
         self.container = QFrame(self.page_cart)
         self.container.setObjectName(u"container")
         self.container_hlayout = QHBoxLayout(self.container)
         self.container_hlayout.setContentsMargins(0, 0, 0, 0)
         self.container_hlayout.setSpacing(12)
 
-        # Section Gauche: Recherche & Tableau des produits
         self.products_section = QWidget(self.container)
         self.products_vlayout = QVBoxLayout(self.products_section)
         self.products_vlayout.setContentsMargins(0, 0, 0, 0)
         self.products_vlayout.setSpacing(10)
 
-        # Barre Fonction
         self.fonction_container = QFrame(self.products_section)
         self.fonction_container.setObjectName(u"fonction_container")
         self.fonction_hlayout = QHBoxLayout(self.fonction_container)
@@ -348,7 +348,6 @@ class Ui_MainWindow(object):
 
         self.products_vlayout.addWidget(self.fonction_container)
 
-        # Tableau Produits
         self.product_table = QTableWidget(self.products_section)
         self.product_table.setObjectName(u"product_table")
         self.product_table.setColumnCount(4)
@@ -362,7 +361,6 @@ class Ui_MainWindow(object):
         self.products_vlayout.addWidget(self.product_table)
         self.container_hlayout.addWidget(self.products_section, stretch=3)
 
-        # Section Droite: Panier d'achat
         self.panier_container = QFrame(self.container)
         self.panier_container.setObjectName(u"panier_container")
         self.panier_vlayout = QVBoxLayout(self.panier_container)
@@ -373,11 +371,9 @@ class Ui_MainWindow(object):
         self.label.setObjectName(u"label")
         self.label.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
-        # Tableau Panier Configuration
         self.table_panier = QTableWidget(self.panier_container)
         self.table_panier.setObjectName(u"table_panier")
         self.table_panier.setColumnCount(4)
-        
         self.table_panier.verticalHeader().setDefaultSectionSize(40)
         self.table_panier.verticalHeader().setVisible(False)
         
@@ -386,11 +382,9 @@ class Ui_MainWindow(object):
         panier_header.setSectionResizeMode(1, QHeaderView.ResizeMode.Interactive)
         panier_header.setSectionResizeMode(2, QHeaderView.ResizeMode.ResizeToContents)
         panier_header.setSectionResizeMode(3, QHeaderView.ResizeMode.Fixed)
-        
         self.table_panier.setColumnWidth(1, 80)
         self.table_panier.setColumnWidth(3, 40)
 
-        # Zone du Total du panier
         self.panier_total_container = QFrame(self.panier_container)
         self.panier_total_container.setObjectName(u"panier_total_container")
         self.total_hlayout = QHBoxLayout(self.panier_total_container)
@@ -401,7 +395,6 @@ class Ui_MainWindow(object):
         self.panier_total_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.total_hlayout.addWidget(self.panier_total_label)
 
-        # Formulaire Informations Client
         self.panier_client_container = QFrame(self.panier_container)
         self.client_form_layout = QFormLayout(self.panier_client_container)
         self.client_form_layout.setContentsMargins(0, 5, 0, 5)
@@ -432,7 +425,6 @@ class Ui_MainWindow(object):
         self.container_hlayout.addWidget(self.panier_container, stretch=1)
         self.page_cart_layout.addWidget(self.container, stretch=3)
 
-        # Section Bas: Détails du Produit Sélectionné
         self.detail_product_container = QFrame(self.page_cart)
         self.detail_product_container.setObjectName(u"detail_product_container")
         self.detail_vlayout = QVBoxLayout(self.detail_product_container)
@@ -469,13 +461,12 @@ class Ui_MainWindow(object):
 
         self.page_cart_layout.addWidget(self.detail_product_container, stretch=1)
 
-        # --- PAGE 2: AJOUT DE DONNÉES / PRODUITS (AVEC SOUS-MENUS) ---
+        # PAGE GESTION DU STOCK (INDEX 2) 
         self.page_add = QWidget()
         self.page_add_layout = QHBoxLayout(self.page_add)
         self.page_add_layout.setContentsMargins(0, 0, 0, 0)
         self.page_add_layout.setSpacing(0)
 
-        # 1. Sidebar secondaire pour les sous-menus
         self.submenu_sidebar = QFrame(self.page_add)
         self.submenu_sidebar.setObjectName(u"submenu_sidebar")
         self.submenu_sidebar.setFixedWidth(200)
@@ -502,13 +493,9 @@ class Ui_MainWindow(object):
         self.submenu_spacer = QSpacerItem(20, 40, QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Expanding)
         self.submenu_layout.addItem(self.submenu_spacer)
 
-        # 2. Zone de contenu switchable des sous-menus
         self.sub_stacked_widget = QStackedWidget(self.page_add)
 
-        # --- Remplacement de la simple page par le widget complet ---
         self.page_sub_boutique = BoutiqueWidget()
-         
-
         self.page_sub_magasin = MagasinWidget()
         self.magasin_controller = MagasinController(
             view=self.page_sub_magasin, 
@@ -522,37 +509,33 @@ class Ui_MainWindow(object):
             magasin_controller=self.magasin_controller
         )
 
-        self.sub_stacked_widget.addWidget(self.page_sub_boutique)    # Index 0
-        self.sub_stacked_widget.addWidget(self.page_sub_magasin)     # Index 1
-        self.sub_stacked_widget.addWidget(self.page_sub_categorie)   # Index 2
+        self.sub_stacked_widget.addWidget(self.page_sub_boutique)
+        self.sub_stacked_widget.addWidget(self.page_sub_magasin)
+        self.sub_stacked_widget.addWidget(self.page_sub_categorie)
 
         self.page_add_layout.addWidget(self.submenu_sidebar)
         self.page_add_layout.addWidget(self.sub_stacked_widget)
 
-        # Configuration de la navigation des sous-menus
         self.setup_sub_navigation()
 
-        # --- PAGES SECONDAIRES POUR NAVIGATION MAIN ---
-        # self.page_explore = ExplorationMainWidget()
-        self.page_explore = QWidget()
-        self.page_explore_layout = QVBoxLayout(self.page_explore)
-        self.page_explore_layout.addWidget(QLabel("<h2>Page : Exploration</h2>"))
+        #  AUTRES PAGES 
+        self.page_explore = ExplorationMainWidget()  # Index 3
 
-        self.page_account = QWidget()
+        self.page_account = QWidget()               # Index 4
         self.page_account_layout = QVBoxLayout(self.page_account)
         self.page_account_layout.addWidget(QLabel("<h2>Page : Profil & Compte</h2>"))
 
-        self.page_settings = QWidget()
+        self.page_settings = QWidget()              # Index 5
         self.page_settings_layout = QVBoxLayout(self.page_settings)
         self.page_settings_layout.addWidget(QLabel("<h2>Page : Paramètres</h2>"))
 
-        self.stacked_widget.addWidget(self.page_explore)  
-        self.stacked_widget.addWidget(self.page_add)      # Index 1
-        self.stacked_widget.addWidget(self.page_cart)     # Index 2 (Caisse)
-        self.stacked_widget.addWidget(self.page_account)  # Index 3
-        self.stacked_widget.addWidget(self.page_settings) # Index 4
-
-        self.stacked_widget.setCurrentIndex(2)
+        # Ajout des pages au StackedWidget principal
+        self.stacked_widget.addWidget(self.page_login)    # Index 0
+        self.stacked_widget.addWidget(self.page_cart)     # Index 1
+        self.stacked_widget.addWidget(self.page_add)      # Index 2
+        self.stacked_widget.addWidget(self.page_explore)  # Index 3
+        self.stacked_widget.addWidget(self.page_account)  # Index 4
+        self.stacked_widget.addWidget(self.page_settings) # Index 5
 
         self.main_hlayout.addWidget(self.stacked_widget)
         MainWindow.setCentralWidget(self.centralwidget)
@@ -566,18 +549,21 @@ class Ui_MainWindow(object):
         self.statusbar.setObjectName(u"statusbar")
         MainWindow.setStatusBar(self.statusbar)
 
-        # Navigation & Traductions
+        # Initialisation de la navigation et vérification de la session
         self.setup_navigation()
         self.retranslateUi(MainWindow)
         QMetaObject.connectSlotsByName(MainWindow)
 
+        # Auto-login au démarrage
+        self.check_auto_login()
+
     def setup_navigation(self):
         self.nav_list = [
-            (self.btn_dashboard, 0),
-            (self.btn_add, 1),
-            (self.btn_cart, 2),
-            (self.btn_profile, 3),
-            (self.btn_settings, 4)
+            (self.btn_cart, 1),
+            (self.btn_add, 2),
+            (self.btn_dashboard, 3),
+            (self.btn_profile, 4),
+            (self.btn_settings, 5)
         ]
 
         for btn, page_idx in self.nav_list:
@@ -602,6 +588,49 @@ class Ui_MainWindow(object):
         for btn, _ in self.sub_nav_list:
             btn.setChecked(btn == selected_btn)
         self.sub_stacked_widget.setCurrentIndex(sub_page_index)
+
+    # Gestion des roles
+    def check_auto_login(self):
+        current_file = os.path.join(os.getcwd(), "current_user.json")
+        if os.path.exists(current_file):
+            try:
+                with open(current_file, "r", encoding="utf-8") as f:
+                    user_data = json.load(f)
+                if user_data:
+                    self.on_login_success(user_data)
+                    return
+            except Exception:
+                pass
+
+        self.sidebar.hide()
+        self.stacked_widget.setCurrentIndex(0)
+
+    def on_login_success(self, user_data):
+        role = user_data.get("role", "")
+        self.apply_role_permissions(role)
+        self.sidebar.show()
+
+    def apply_role_permissions(self, role_str):
+        role = str(role_str).strip().lower()
+
+        # Gestton de la visibiliité pour chaque rôle
+        self.btn_cart.setVisible(True)
+        self.btn_add.setVisible(True)
+        self.btn_dashboard.setVisible(True)
+        self.btn_profile.setVisible(True)
+        self.btn_settings.setVisible(True)
+
+        if role == "caissier":
+            self.btn_dashboard.setVisible(False) 
+            self.btn_add.setVisible(False)   
+            self.switch_page(self.btn_cart, 1) 
+
+        elif role == "admin":
+            self.btn_cart.setVisible(False)    
+            self.switch_page(self.btn_add, 2)    
+
+        elif role == "double":
+            self.switch_page(self.btn_cart, 1)
 
     def retranslateUi(self, MainWindow):
         MainWindow.setWindowTitle(QCoreApplication.translate("MainWindow", u"Stab Market", None))

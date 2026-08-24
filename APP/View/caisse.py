@@ -1,17 +1,23 @@
 import os
 import sys
+import json
+from datetime import datetime
 from pathlib import Path
+
 sys.path.append(str(Path(__file__).resolve().parent.parent))
 
 import test.test_logique as test
 import test.test_generate_id as tg
 import test.impression as sprint
-from PySide6.QtWidgets import QApplication, QMainWindow, QWidget, QPushButton, QFrame, QMessageBox, QTableWidgetItem, QHeaderView, QAbstractItemView, QSpinBox, QHBoxLayout
+from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QPushButton, QFrame, 
+                             QMessageBox, QTableWidgetItem, QHeaderView, QAbstractItemView, 
+                             QSpinBox, QHBoxLayout, QInputDialog)
 from PySide6.QtGui import QIcon
 from PySide6.QtCore import (QCoreApplication, QMetaObject, Qt, QSize)
 import pandas as pd
 
 from ui_form import Ui_MainWindow
+
 
 class MainWindow(QMainWindow):
 
@@ -33,7 +39,7 @@ class MainWindow(QMainWindow):
         self.product_table.setColumnWidth(3, 85)
         self.product_table.setColumnWidth(4, 75)
 
-        self.client_name = self.ui.client_name_text
+        self.client_name = ""
         
         # Chargement des données
         self.data = self.load()
@@ -60,23 +66,31 @@ class MainWindow(QMainWindow):
         self.ui.client_name_text.textChanged.connect(self.information_client)
         self.ui.btn_sprint.clicked.connect(self.impression)
 
+    def get_current_user(self):
+        """ Récupère les informations de l'utilisateur connecté depuis current_user.json """
+        current_file = os.path.join(os.getcwd(), "current_user.json")
+        if os.path.exists(current_file):
+            try:
+                with open(current_file, "r", encoding="utf-8") as f:
+                    user_data = json.load(f)
+                    return user_data
+            except Exception:
+                pass
+        return {"fullname": "Inconnu", "username": "inconnu", "role": "Caissier"}
+
     def load(self):
         self.data = test.charger_fichier_excel()
         self.afficher(self.data)
         self.clear_detail()
 
-        # Appel de la fonction de sauvegarde JSON lors du chargement des données
         if self.data is not None and not self.data.empty:
             products_db = self.data.to_dict(orient="records")
             test.sauvegarder_categories_json(products_db)
 
-        # Rechargement dynamique des catégories dans la liste déroulante
         self.charger_categories()
-
         return self.data
     
     def charger_categories(self):
-        """ Chargement dynamique des catégories depuis le fichier JSON/logique métier. """
         self.ui.filter_categorie.blockSignals(True)
         self.ui.filter_categorie.clear()
         self.ui.filter_categorie.addItem("Toutes les catégories")
@@ -87,7 +101,6 @@ class MainWindow(QMainWindow):
         except Exception:
             categories = []
 
-        # Fallback si le JSON ne retourne pas de catégories
         if not categories and self.data is not None and "categorie" in self.data.columns:
             categories = [str(c) for c in self.data["categorie"].unique() if pd.notna(c)]
 
@@ -104,7 +117,6 @@ class MainWindow(QMainWindow):
             return
     
         resultat = []
-    
         for index, ligne in self.data.iterrows():
             trouve = False
             for valeur in ligne:
@@ -169,6 +181,7 @@ class MainWindow(QMainWindow):
         produit = self.data_affichee.iloc[ligne]
         nom = str(produit["Nom"])
         prix = float(produit["Prix_v"])
+        prix_achat = float(produit.get("Prix", 0))
         stock = int(produit["Quantite"])
     
         for element in self.panier:
@@ -178,6 +191,7 @@ class MainWindow(QMainWindow):
         self.panier.append({
             "nom": nom,
             "prix": prix,
+            "prix_achat": prix_achat,
             "stock": stock,
             "quantite": 1
         })
@@ -289,6 +303,7 @@ class MainWindow(QMainWindow):
         self.calculer_total()
         self.ui.client_name_text.setText('')
         self.ui.client_number_text.setText('')
+        self.client_name = ""
     
     def modifier_quantite(self, index, valeur):
         self.panier[index]["quantite"] = valeur
@@ -324,12 +339,25 @@ class MainWindow(QMainWindow):
         self.ui.desctiption_text.setText('')
 
     def information_client(self, texte):
-        self.client_name = texte.strip().lower()
+        self.client_name = texte.strip()
         return self.client_name
 
     def paiement(self):
         if len(self.panier) == 0:
             QMessageBox.warning(self, "Panier vide", "Le panier est vide.")
+            return
+
+        modes_paiement = ["Espèces", "Mobile Money", "Carte Bancaire", "Autres"]
+        mode_choisi, ok = QInputDialog.getItem(
+            self,
+            "Mode de paiement",
+            "Veuillez sélectionner le mode de paiement du client :",
+            modes_paiement,
+            0,
+            False
+        )
+
+        if not ok or not mode_choisi:
             return
 
         produits_vendus = pd.DataFrame(self.panier)
@@ -338,30 +366,30 @@ class MainWindow(QMainWindow):
         numero_facture = tg.generer_id_vente()
         chemin = "facture_" + numero_facture + ".pdf"
 
-        # 1. Génération du PDF de facture
+        # Récupération de l'utilisateur connecté
+        current_user = self.get_current_user()
+        vendeur_nom = current_user.get("fullname") or current_user.get("username", "Inconnu")
+
         test.generer_facture_pdf(
             produits_vendus,
             chemin,
-            client=self.client_name,
+            client=self.client_name if self.client_name else "Client Anonyme",
             numero_facture=numero_facture,
             colonne_nom="nom",
             colonne_prix="prix",
-            colonne_quantite="quantite_vendue"
+            colonne_quantite="quantite_vendue",
+            vendeur=vendeur_nom
         )
 
-        # 2. Mise à jour des fichiers JSON (ventes et dashboard)
-        self.enregistrer_vente_json(numero_facture)
+        self.enregistrer_vente_json(numero_facture, mode_choisi, current_user)
         self.mettre_a_jour_dashboard_json()
 
-        QMessageBox.information(self, "Paiement", "La facture a été générée et les données ont été mises à jour.")
+        QMessageBox.information(self, "Paiement", f"Paiement validé ({mode_choisi}). La facture a été générée.")
         self.clear_detail()
         self.vider_panier()
 
-    def enregistrer_vente_json(self, id_vente):
-        """ Enregistre la transaction courante dans ventes.json avec un 's' """
-        from datetime import datetime
-        import json
-
+    def enregistrer_vente_json(self, id_vente, mode_paiement, user_info):
+        """ Enregistre la transaction courante dans ventes.json avec le vendeur et le bénéfice exact """
         fichier_ventes = "ventes.json"
         ventes = []
 
@@ -372,14 +400,43 @@ class MainWindow(QMainWindow):
             except Exception:
                 ventes = []
 
-        total_vente = sum(p["prix"] * p["quantite"] for p in self.panier)
+        articles_avec_benefice = []
+        total_vente = 0.0
+        benefice_total = 0.0
+
+        for p in self.panier:
+            qte = p.get("quantite", 1)
+            prix_vente = p.get("Prix_v") or p.get("prix_v") or p.get("prix_vente") or p.get("prix", 0.0)
+            prix_achat = p.get("prix_achat") if "prix_achat" in p else p.get("Prix") or p.get("prix", 0.0)
+            
+            total_article = prix_vente * qte
+            benefice_article = (prix_vente - prix_achat) * qte
+            
+            total_vente += total_article
+            benefice_total += benefice_article
+
+            articles_avec_benefice.append({
+                "nom": p.get("nom") or p.get("Nom", "Inconnu"),
+                "prix_vente": prix_vente,
+                "prix_achat": prix_achat,
+                "quantite": qte,
+                "benefice": benefice_article
+            })
 
         nouvelle_vente = {
             "id_vente": id_vente,
             "date": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-            "client": self.client_name,
+            "client": self.client_name if self.client_name else "Client Anonyme",
+            "vendeur": {
+                "id": user_info.get("id"),
+                "fullname": user_info.get("fullname"),
+                "username": user_info.get("username"),
+                "role": user_info.get("role")
+            },
+            "mode_paiement": mode_paiement,
             "total": total_vente,
-            "articles": self.panier
+            "benefice_total": benefice_total,
+            "articles": articles_avec_benefice
         }
 
         ventes.append(nouvelle_vente)
@@ -388,13 +445,8 @@ class MainWindow(QMainWindow):
             json.dump(ventes, f, ensure_ascii=False, indent=4)
 
     def mettre_a_jour_dashboard_json(self):
-        """ Agrège l'historique de ventes.json et met à jour exploration/dashboard_data.json """
-        import json
-        from datetime import datetime
-
         fichier_ventes = "ventes.json"
         
-        # Création du dossier exploration s'il n'existe pas encore
         dossier_exploration = "exploration"
         os.makedirs(dossier_exploration, exist_ok=True)
         fichier_dashboard = os.path.join(dossier_exploration, "dashboard_data.json")
@@ -408,7 +460,6 @@ class MainWindow(QMainWindow):
         except Exception:
             return
 
-        # Calculs d'agrégation
         total_recette = sum(v.get("total", 0) for v in ventes)
         nb_ventes = len(ventes)
         
@@ -426,9 +477,11 @@ class MainWindow(QMainWindow):
                 if nom_p:
                     ventes_par_produit[nom_p] = ventes_par_produit.get(nom_p, 0) + qte
 
+        total_benefice = sum(v.get("benefice_total", 0) for v in ventes)
         data_dashboard = {
             "derniere_mise_a_jour": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
             "total_recette": total_recette,
+            "total_benefice": total_benefice,
             "nombre_ventes": nb_ventes,
             "ventes_par_date": ventes_par_date,
             "ventes_par_produit": ventes_par_produit
@@ -439,6 +492,7 @@ class MainWindow(QMainWindow):
 
     def impression(self):
         pass
+
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)

@@ -88,22 +88,25 @@ def generer_facture_pdf(
     produits_vendus: pd.DataFrame,
     chemin_sortie: str,
     client: str = "Client",
+    vendeur: str = "Inconnu",
     numero_facture: str = "0001",
     colonne_nom: str = "Nom",
     colonne_prix: str = "Prix",
     colonne_quantite: str = "quantite_vendue",
+    dossier_factures: str = "factures",
 ) -> None:
-    """Génère une facture PDF à partir des produits vendus.
+    """Génère une facture PDF à partir des produits vendus dans un dossier spécifié.
 
     Args:
-        produits_vendus: DataFrame contenant les lignes vendues, avec au
-            minimum les colonnes nom, prix unitaire et quantité vendue.
-        chemin_sortie: Chemin du fichier PDF à créer (ex: "facture.pdf").
+        produits_vendus: DataFrame contenant les lignes vendues.
+        chemin_sortie: Nom du fichier (ex: "facture.pdf") ou chemin relatif/absolu.
         client: Nom du client pour lequel la facture est établie.
+        vendeur: Nom du vendeur/caissier qui valide la vente.
         numero_facture: Numéro/référence de la facture.
         colonne_nom: Nom de la colonne contenant le nom du produit.
         colonne_prix: Nom de la colonne contenant le prix unitaire.
         colonne_quantite: Nom de la colonne contenant la quantité vendue.
+        dossier_factures: Dossier cible où la facture sera enregistrée.
 
     Raises:
         ValueError: si une colonne requise est manquante.
@@ -113,6 +116,11 @@ def generer_facture_pdf(
     if colonnes_manquantes:
         raise ValueError(f"Colonne(s) manquante(s) : {', '.join(colonnes_manquantes)}")
 
+    # --- Gestion et création du dossier 'factures' ---
+    os.makedirs(dossier_factures, exist_ok=True)
+    nom_fichier = os.path.basename(chemin_sortie)
+    chemin_final = os.path.join(dossier_factures, nom_fichier)
+
     styles = getSampleStyleSheet()
     elements = []
 
@@ -121,6 +129,7 @@ def generer_facture_pdf(
     elements.append(Spacer(1, 0.5 * cm))
     elements.append(Paragraph(f"Numéro : {numero_facture}", styles["Normal"]))
     elements.append(Paragraph(f"Client : {client}", styles["Normal"]))
+    elements.append(Paragraph(f"Vendeur : {vendeur}", styles["Normal"]))
     elements.append(
         Paragraph(f"Date : {datetime.now().strftime('%d/%m/%Y %H:%M')}", styles["Normal"])
     )
@@ -161,7 +170,7 @@ def generer_facture_pdf(
 
     elements.append(tableau)
 
-    doc = SimpleDocTemplate(chemin_sortie, pagesize=A4)
+    doc = SimpleDocTemplate(chemin_final, pagesize=A4)
     doc.build(elements)
 
 def sauvegarder_categories_json(products_db, filename="categories_summary.json"):

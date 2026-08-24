@@ -1,93 +1,112 @@
 [
     {
-        "id_vente": "0420082026",
-        "date": "2026-08-20 11:12:11",
-        "client": "kendrick",
-        "total": 72000.0,
+        "id_vente": "2224082026",
+        "date": "2026-08-24 11:28:14",
+        "client": "Gaelle",
+        "vendeur": {
+            "id": 2,
+            "fullname": "test",
+            "username": "test",
+            "role": "Caissier"
+        },
+        "mode_paiement": "Espèces",
+        "total": 32000.0,
+        "benefice_total": 12000.0,
         "articles": [
             {
-                "nom": "Hp USB external dvdrw",
-                "prix": 15000.0,
-                "stock": 25,
-                "quantite": 4
-            },
-            {
-                "nom": "4gb 1rx16 pc4 3200aa uco 11",
-                "prix": 12000.0,
-                "stock": 1,
-                "quantite": 1
+                "nom": "8GB 1Rx8 PC4-2133P-UA1-10",
+                "prix_vente": 16000.0,
+                "prix_achat": 10000.0,
+                "quantite": 2,
+                "benefice": 12000.0
             }
         ]
     },
     {
-        "id_vente": "0520082026",
-        "date": "2026-08-20 11:20:02",
-        "client": "angy",
-        "total": 79000.0,
+        "id_vente": "2324082026",
+        "date": "2026-08-24 11:33:12",
+        "client": "Alexia",
+        "vendeur": {
+            "id": 1,
+            "fullname": "Kendrick Bidzana",
+            "username": "Kendrick",
+            "role": "Double"
+        },
+        "mode_paiement": "Mobile Money",
+        "total": 96000.0,
+        "benefice_total": 36000.0,
         "articles": [
             {
+                "nom": "8GB 1Rx8 PC4-2133P-UA1-10",
+                "prix_vente": 16000.0,
+                "prix_achat": 10000.0,
+                "quantite": 6,
+                "benefice": 36000.0
+            }
+        ]
+    },
+    {
+        "id_vente": "2424082026",
+        "date": "2026-08-24 11:41:41",
+        "client": "Viviane",
+        "vendeur": {
+            "id": 1,
+            "fullname": "Kendrick Bidzana",
+            "username": "Kendrick",
+            "role": "Double"
+        },
+        "mode_paiement": "Carte Bancaire",
+        "total": 120000.0,
+        "benefice_total": 38400.0,
+        "articles": [
+            {
+                "nom": "4gb 2rx8 pc3 12800s 11 11 f3",
+                "prix_vente": 12000.0,
+                "prix_achat": 8000.0,
+                "quantite": 1,
+                "benefice": 4000.0
+            },
+            {
                 "nom": "4gb 1rx8 pc4 2133p sao 11",
-                "prix": 12000.0,
-                "stock": 1,
-                "quantite": 1
-            },
-            {
-                "nom": "8gb 1rx8  pc4 2400t ua2 11",
-                "prix": 16000.0,
-                "stock": 6,
-                "quantite": 1
-            },
-            {
-                "nom": "2.5''hdd external case",
-                "prix": 3000.0,
-                "stock": 1,
-                "quantite": 1
+                "prix_vente": 12000.0,
+                "prix_achat": 8000.0,
+                "quantite": 1,
+                "benefice": 4000.0
             },
             {
                 "nom": "4gb 1rx8 pc3l 12800s 11 13 b4",
-                "prix": 12000.0,
-                "stock": 5,
-                "quantite": 3
+                "prix_vente": 12000.0,
+                "prix_achat": 8000.0,
+                "quantite": 3,
+                "benefice": 12000.0
             },
             {
-                "nom": "high speed hdmi cable",
-                "prix": 2000.0,
-                "stock": 1,
-                "quantite": 1
+                "nom": "4gb 2rx8 pc3 10600s 9 10 f2 1333",
+                "prix_vente": 12000.0,
+                "prix_achat": 8000.0,
+                "quantite": 1,
+                "benefice": 4000.0
             },
             {
-                "nom": "high speed hd cable",
-                "prix": 10000.0,
-                "stock": 1,
-                "quantite": 1
-            }
-        ]
-    },
-    {
-        "id_vente": "0620082026",
-        "date": "2026-08-20 11:29:10",
-        "client": "andy",
-        "total": 150000.0,
-        "articles": [
+                "nom": "sddptqd 512g 1012 512gb ssd",
+                "prix_vente": 30000.0,
+                "prix_achat": 22000.0,
+                "quantite": 1,
+                "benefice": 8000.0
+            },
             {
-                "nom": "Hp USB external dvdrw",
-                "prix": 15000.0,
-                "stock": 25,
-                "quantite": 10
-            }
-        ]
-    },
-    {
-        "id_vente": "0720082026",
-        "date": "2026-08-20 13:53:58",
-        "client": "paul",
-        "total": 12000.0,
-        "articles": [
+                "nom": "chargeur macbook app 16.5v3.65a 60w",
+                "prix_vente": 15000.0,
+                "prix_achat": 10000.0,
+                "quantite": 1,
+                "benefice": 5000.0
+            },
             {
-                "nom": "tpn-aa06",
-                "prix": 6000.0,
-                "stock": 2,
-                "quantite": 2
+                "nom": "high speed hdmtm cable",
+                "prix_vente": 1500.0,
+                "prix_achat": 800.0,
+                "quantite": 2,
+                "benefice": 1400.0
             }
         ]
     }
