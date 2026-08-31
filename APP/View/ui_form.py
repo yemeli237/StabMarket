@@ -1,910 +1,913 @@
 # -*- coding: utf-8 -*-
 
-################################################################################
-## Form generated from reading UI file 'form.ui'
-##
-## Created by: Qt User Interface Compiler version 6.11.1
-##
-## WARNING! All changes made in this file will be lost when recompiling UI file!
-################################################################################
+import os
+import json
+from PySide6.QtCore import (QCoreApplication, QMetaObject, Qt, QSize)
+from PySide6.QtGui import QIcon
+from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QFrame, QFormLayout,
+    QHBoxLayout, QHeaderView, QLabel, QLineEdit, QMainWindow,
+    QMenuBar, QPushButton, QSizePolicy, QSpacerItem, QStatusBar,
+    QStackedWidget, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
 
-from PySide6.QtCore import (QCoreApplication, QDate, QDateTime, QLocale,
-    QMetaObject, QObject, QPoint, QRect,
-    QSize, QTime, QUrl, Qt)
-from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
-    QFont, QFontDatabase, QGradient, QIcon,
-    QImage, QKeySequence, QLinearGradient, QPainter,
-    QPalette, QPixmap, QRadialGradient, QTransform)
-from PySide6.QtWidgets import (QAbstractItemView, QApplication, QComboBox, QFrame,
-    QHeaderView, QLabel, QLineEdit, QListWidget,
-    QListWidgetItem, QMainWindow, QMenuBar, QPushButton,
-    QSizePolicy, QStatusBar, QTableWidget, QTableWidgetItem,
-    QTextEdit, QWidget)
+# Modules internes
+from auth.login_widget import LoginWidget
+from auth.RoleConfigWidget import RoleConfigWidget
+from gestion_stock.boutique_widget import BoutiqueWidget
+from gestion_stock.magasin_widget import MagasinWidget
+from gestion_stock.magasin_logique import MagasinController
+from gestion_stock.categorie_widget import CategorieWidget
+from gestion_stock.categorie_logique import CategorieController
+from exploration.exploration_main_widget import ExplorationMainWidget
+from account.profile_widget import ProfileWidget
+from account.profile_controller import ProfileController
+from settings.page_settings import PageSettings
+from settings.settings_logique import SettingsController
+from settings.translation_manager import TranslationManager, tr
+import test_app.test_magazin as magasin
+from auth.auth_controller import AuthContainer
+
 
 class Ui_MainWindow(object):
+    def __init__(self):
+        self.translation_manager = TranslationManager()
+        self.current_user = {}
+
     def setupUi(self, MainWindow):
         if not MainWindow.objectName():
             MainWindow.setObjectName(u"MainWindow")
-        MainWindow.resize(1219, 898)
-        MainWindow.setStyleSheet(u"/*    FEN\u00caTRE PRINCIPALE  */\n"
-"\n"
-"QMainWindow {\n"
-"    background-color: #222222;\n"
-"    color: #ffffff;\n"
-"}\n"
-"\n"
-"QWidget {\n"
-"    font-family: \"Segoe UI\";\n"
-"    font-size: 12px;\n"
-"}\n"
-"\n"
-"\n"
-"/*    WIDGET CENTRAL*/\n"
-"\n"
-"#centralwidget {\n"
-"    background-color: #222222;\n"
-"}\n"
-"\n"
-"#container {\n"
-"    background-color: #222222;\n"
-"}\n"
-"\n"
-"\n"
-"/*  BARRE LATERALE  */\n"
-"\n"
-"#sidebar {\n"
-"    background-color: #242424;\n"
-"    border: none;\n"
-"}\n"
-"\n"
-"\n"
-"/* Boutons de la sidebar */\n"
-"\n"
-"#sidebar QPushButton {\n"
-"    background-color: transparent;\n"
-"    border: none;\n"
-"    border-radius: 6px;\n"
-"    color: #ffffff;\n"
-"    padding: 5px;\n"
-"    margin: 2px;\n"
-"}\n"
-"\n"
-"\n"
-"/* Survol */\n"
-"#sidebar QPushButton:hover {\n"
-"    background-color: #333333;\n"
-"}\n"
-"\n"
-"\n"
-"/* Bouton actif */\n"
-"\n"
-"#sidebar QPushButton:checked {\n"
-"    background-color: #087fc9;\n"
-"}\n"
-"\n"
-"\n"
-"/* Boutons enfonc\u00e9s */\n"
-"\n"
-"#sidebar QPushButton:pressed "
-                        "{\n"
-"    background-color: #086aa8;\n"
-"}\n"
-"\n"
-"\n"
-"/*   ZONE PRINCIPALE */\n"
-"\n"
-"#function_container {\n"
-"    background-color: #2b2b2b;\n"
-"    border: none;\n"
-"    border-radius: 5px;\n"
-"}\n"
-"\n"
-"\n"
-"/*  BARRE DE RECHERCHE */\n"
-"\n"
-"#search_bar {\n"
-"    background-color: #3a3a3a;\n"
-"    color: #ffffff;\n"
-"\n"
-"    border: 1px solid #4a4a4a;\n"
-"    border-radius: 5px;\n"
-"\n"
-"    padding-left: 10px;\n"
-"    padding-right: 10px;\n"
-"\n"
-"    selection-background-color: #087fc9;\n"
-"    selection-color: #ffffff;\n"
-"}\n"
-"\n"
-"\n"
-"/* Placeholder */\n"
-"\n"
-"#search_bar:focus {\n"
-"    border: 1px solid #087fc9;\n"
-"}\n"
-"\n"
-"\n"
-"/*  FILTRE CATEGORIE  */\n"
-"\n"
-"#filter_categorie {\n"
-"    background-color: #3a3a3a;\n"
-"    color: #ffffff;\n"
-"\n"
-"    border: 1px solid #4a4a4a;\n"
-"    border-radius: 5px;\n"
-"\n"
-"    padding-left: 8px;\n"
-"    padding-right: 8px;\n"
-"}\n"
-"\n"
-"\n"
-"/* Fl\u00e8che du ComboBox */\n"
-"\n"
-"#filter_categorie::drop-down {\n"
-"    border: none;\n"
-"    wid"
-                        "th: 25px;\n"
-"}\n"
-"\n"
-"\n"
-"/* Liste d\u00e9roulante */\n"
-"\n"
-"#filter_categorie QAbstractItemView {\n"
-"    background-color: #303030;\n"
-"    color: #ffffff;\n"
-"\n"
-"    border: 1px solid #4a4a4a;\n"
-"    selection-background-color: #087fc9;\n"
-"    selection-color: #ffffff;\n"
-"}\n"
-"\n"
-"\n"
-"/*  BOUTONS DE LA BARRE DE FONCTION */\n"
-"\n"
-"#btn_reset,\n"
-"#btn_sprint,\n"
-"#btn_valide_shop {\n"
-"    background-color: #087fc9;\n"
-"    color: #ffffff;\n"
-"\n"
-"    border: none;\n"
-"    border-radius: 5px;\n"
-"\n"
-"    padding: 6px 15px;\n"
-"}\n"
-"\n"
-"\n"
-"/* Survol */\n"
-"\n"
-"#btn_reset:hover,\n"
-"#btn_sprint:hover,\n"
-"#btn_valide_shop:hover {\n"
-"    background-color: #0b91df;\n"
-"}\n"
-"\n"
-"\n"
-"/* Pression */\n"
-"\n"
-"#btn_reset:pressed,\n"
-"#btn_sprint:pressed,\n"
-"#btn_valide_shop:pressed {\n"
-"    background-color: #066ba8;\n"
-"}\n"
-"\n"
-"\n"
-"/* D\u00e9sactiv\u00e9 */\n"
-"\n"
-"#btn_reset:disabled,\n"
-"#btn_sprint:disabled,\n"
-"#btn_valide_shop:disabled {\n"
-"    background-color: #444444;\n"
-" "
-                        "   color: #888888;\n"
-"}\n"
-"\n"
-"\n"
-"/*  TABLEAU DES PRODUITS */\n"
-"\n"
-"#tableWidget {\n"
-"    background-color: #ffffff;\n"
-"    color: #111111;\n"
-"\n"
-"    border: none;\n"
-"    border-radius: 0px;\n"
-"\n"
-"    gridline-color: transparent;\n"
-"\n"
-"    selection-background-color: #087fc9;\n"
-"    selection-color: #ffffff;\n"
-"\n"
-"    alternate-background-color: #ffffff;\n"
-"}\n"
-"\n"
-"\n"
-"/* Cellules */\n"
-"\n"
-"#tableWidget::item {\n"
-"    background-color: #ffffff;\n"
-"    color: #111111;\n"
-"\n"
-"    padding-left: 6px;\n"
-"    padding-right: 6px;\n"
-"\n"
-"    border: none;\n"
-"}\n"
-"\n"
-"\n"
-"/* Ligne s\u00e9lectionn\u00e9e */\n"
-"\n"
-"#tableWidget::item:selected {\n"
-"    background-color: #087fc9;\n"
-"    color: #ffffff;\n"
-"}\n"
-"\n"
-"\n"
-"/* Ligne s\u00e9lectionn\u00e9e avec focus */\n"
-"\n"
-"#tableWidget::item:selected:active {\n"
-"    background-color: #087fc9;\n"
-"    color: #ffffff;\n"
-"}\n"
-"\n"
-"\n"
-"/* En-t\u00eate horizontal */\n"
-"\n"
-"#tableWidget QHeaderView::section {\n"
-"    backgr"
-                        "ound-color: #ffffff;\n"
-"    color: #111111;\n"
-"\n"
-"    border: none;\n"
-"    border-right: 1px solid #eeeeee;\n"
-"\n"
-"    padding: 6px;\n"
-"\n"
-"    font-family: \"Segoe UI\";\n"
-"    font-size: 12px;\n"
-"    font-weight: bold;\n"
-"}\n"
-"\n"
-"\n"
-"\n"
-"\n"
-"\n"
-"/* En-t\u00eate vertical */\n"
-"\n"
-"#tableWidget QHeaderView::section:vertical {\n"
-"    background-color: #ffffff;\n"
-"    color: #111111;\n"
-"\n"
-"    border: none;\n"
-"}\n"
-"\n"
-"\n"
-"/* BARRE DE D\u00c9FILEMENT DU TABLEAU  */\n"
-"\n"
-"#tableWidget QScrollBar:vertical {\n"
-"    background-color: #eeeeee;\n"
-"\n"
-"    width: 10px;\n"
-"\n"
-"    border: none;\n"
-"    margin: 0px;\n"
-"}\n"
-"\n"
-"\n"
-"#tableWidget QScrollBar::handle:vertical {\n"
-"    background-color: #888888;\n"
-"\n"
-"    min-height: 30px;\n"
-"\n"
-"    border-radius: 5px;\n"
-"}\n"
-"\n"
-"\n"
-"#tableWidget QScrollBar::handle:vertical:hover {\n"
-"    background-color: #666666;\n"
-"}\n"
-"\n"
-"\n"
-"#tableWidget QScrollBar::add-line:vertical,\n"
-"#tableWidget QScrollBar::sub-line:vertic"
-                        "al {\n"
-"    height: 0px;\n"
-"    border: none;\n"
-"}\n"
-"\n"
-"\n"
-"#tableWidget QScrollBar::add-page:vertical,\n"
-"#tableWidget QScrollBar::sub-page:vertical {\n"
-"    background: transparent;\n"
-"}\n"
-"\n"
-"\n"
-"/* PANIER */\n"
-"\n"
-"#panier_container {\n"
-"    background-color: #2b2b2b;\n"
-"\n"
-"    border: none;\n"
-"    border-radius: 0px;\n"
-"}\n"
-"\n"
-"\n"
-"/* TITRE PANIER*/\n"
-"\n"
-"#label {\n"
-"    color: #ffffff;\n"
-"\n"
-"    font-size: 18px;\n"
-"    font-weight: bold;\n"
-"}\n"
-"\n"
-"\n"
-"/* LISTE DU PANIER */\n"
-"\n"
-"#list_panier {\n"
-"    background-color: #333333;\n"
-"    color: #ffffff;\n"
-"\n"
-"    border: 1px solid #3d3d3d;\n"
-"    border-radius: 4px;\n"
-"\n"
-"    outline: none;\n"
-"}\n"
-"\n"
-"\n"
-"/* \u00c9l\u00e9ments de la liste */\n"
-"\n"
-"#list_panier::item {\n"
-"    background-color: #333333;\n"
-"    color: #ffffff;\n"
-"\n"
-"    padding: 7px;\n"
-"\n"
-"    border: none;\n"
-"}\n"
-"\n"
-"\n"
-"/* \u00c9l\u00e9ment s\u00e9lectionn\u00e9 */\n"
-"\n"
-"#list_panier::item:selected {\n"
-"    backgrou"
-                        "nd-color: #087fc9;\n"
-"    color: #ffffff;\n"
-"}\n"
-"\n"
-"\n"
-"/* Survol */\n"
-"\n"
-"#list_panier::item:hover {\n"
-"    background-color: #3c3c3c;\n"
-"}\n"
-"\n"
-"\n"
-"/*TOTAL DU PANIER*/\n"
-"\n"
-"#panier_total_container {\n"
-"    background-color: #2b2b2b;\n"
-"\n"
-"    border: 1px solid #444444;\n"
-"    border-radius: 4px;\n"
-"}\n"
-"\n"
-"\n"
-"#panier_total_text {\n"
-"    color: #ffffff;\n"
-"\n"
-"    font-size: 16px;\n"
-"    font-weight: bold;\n"
-"}\n"
-"\n"
-"\n"
-"/* INFORMATIONS CLIENT */\n"
-"\n"
-"#panier_client_container {\n"
-"    background-color: #2b2b2b;\n"
-"\n"
-"    border: none;\n"
-"    border-radius: 4px;\n"
-"}\n"
-"\n"
-"\n"
-"/* Labels */\n"
-"\n"
-"#client_name_text,\n"
-"#client_number_text {\n"
-"    color: #ffffff;\n"
-"\n"
-"    font-size: 12px;\n"
-"}\n"
-"\n"
-"\n"
-"/* Champs client */\n"
-"\n"
-"#client_name,\n"
-"#client_number {\n"
-"    background-color: #3a3a3a;\n"
-"\n"
-"    color: #ffffff;\n"
-"\n"
-"    border: 1px solid #4a4a4a;\n"
-"    border-radius: 4px;\n"
-"\n"
-"    padding-left: 7px;\n"
-"    padding-r"
-                        "ight: 7px;\n"
-"}\n"
-"\n"
-"\n"
-"#client_name:focus,\n"
-"#client_number:focus {\n"
-"    border: 1px solid #087fc9;\n"
-"}\n"
-"\n"
-"\n"
-"/* DETAIL PRODUIT */\n"
-"\n"
-"#detail_product_container {\n"
-"    background-color: #2b2b2b;\n"
-"\n"
-"    border: none;\n"
-"    border-radius: 5px;\n"
-"}\n"
-"\n"
-"\n"
-"/* DETAILS DU PRODUIT */\n"
-"\n"
-"#product_name,\n"
-"#quantite_stock,\n"
-"#quantite_stock_2,\n"
-"#description_text {\n"
-"    color: #ffffff;\n"
-"}\n"
-"\n"
-"\n"
-"/*ZONE DESCRIPTION */\n"
-"\n"
-"#product_description_container {\n"
-"    background-color: #2b2b2b;\n"
-"\n"
-"    border: 1px solid #3d3d3d;\n"
-"    border-radius: 4px;\n"
-"}\n"
-"\n"
-"\n"
-"#description_text {\n"
-"    color: #bbbbbb;\n"
-"\n"
-"    font-size: 12px;\n"
-"}\n"
-"\n"
-"\n"
-"/* BOUTON AJOUTER */\n"
-"\n"
-"#btn_add {\n"
-"    background-color: #087fc9;\n"
-"\n"
-"    color: #ffffff;\n"
-"\n"
-"    border: none;\n"
-"    border-radius: 6px;\n"
-"}\n"
-"\n"
-"\n"
-"#btn_add:hover {\n"
-"    background-color: #0b91df;\n"
-"}\n"
-"\n"
-"\n"
-"#btn_add:pressed {\n"
-"    bac"
-                        "kground-color: #066ba8;\n"
-"}\n"
-"\n"
-"\n"
-"/*    BOUTON PANIER */\n"
-"\n"
-"#btn_cart {\n"
-"    background-color: transparent;\n"
-"\n"
-"    color: #ffffff;\n"
-"\n"
-"    border: none;\n"
-"    border-radius: 6px;\n"
-"}\n"
-"\n"
-"\n"
-"#btn_cart:hover {\n"
-"    background-color: #333333;\n"
-"}\n"
-"\n"
-"\n"
-"#btn_cart:pressed {\n"
-"    background-color: #087fc9;\n"
-"}\n"
-"\n"
-"\n"
-"/* BOUTON DASHBOARD */\n"
-"\n"
-"#btn_dashboard {\n"
-"    background-color: transparent;\n"
-"\n"
-"    color: #ffffff;\n"
-"\n"
-"    border: none;\n"
-"    border-radius: 6px;\n"
-"}\n"
-"\n"
-"\n"
-"#btn_dashboard:hover {\n"
-"    background-color: #333333;\n"
-"}\n"
-"\n"
-"\n"
-"#btn_dashboard:pressed {\n"
-"    background-color: #087fc9;\n"
-"}\n"
-"\n"
-"\n"
-"/* BOUTON PROFIL*/\n"
-"\n"
-"#btn_profile {\n"
-"    background-color: transparent;\n"
-"\n"
-"    color: #ffffff;\n"
-"\n"
-"    border: none;\n"
-"    border-radius: 6px;\n"
-"}\n"
-"\n"
-"\n"
-"#btn_profile:hover {\n"
-"    background-color: #333333;\n"
-"}\n"
-"\n"
-"\n"
-"#btn_profile:pressed {\n"
-"    bac"
-                        "kground-color: #087fc9;\n"
-"}\n"
-"\n"
-"\n"
-"/* BOUTON PARAMETRES */\n"
-"\n"
-"#btn_settings {\n"
-"    background-color: transparent;\n"
-"\n"
-"    color: #ffffff;\n"
-"\n"
-"    border: none;\n"
-"    border-radius: 6px;\n"
-"}\n"
-"\n"
-"\n"
-"#btn_settings:hover {\n"
-"    background-color: #333333;\n"
-"}\n"
-"\n"
-"\n"
-"#btn_settings:pressed {\n"
-"    background-color: #087fc9;\n"
-"}\n"
-"\n"
-"\n"
-"/* MENU BAR*/\n"
-"\n"
-"QMenuBar {\n"
-"    background-color: #242424;\n"
-"    color: #ffffff;\n"
-"\n"
-"    border: none;\n"
-"}\n"
-"\n"
-"\n"
-"QMenuBar::item {\n"
-"    background-color: transparent;\n"
-"\n"
-"    padding: 5px 10px;\n"
-"}\n"
-"\n"
-"\n"
-"QMenuBar::item:selected {\n"
-"    background-color: #333333;\n"
-"}\n"
-"\n"
-"\n"
-"/*   MENUS*/\n"
-"\n"
-"QMenu {\n"
-"    background-color: #303030;\n"
-"    color: #ffffff;\n"
-"\n"
-"    border: 1px solid #444444;\n"
-"}\n"
-"\n"
-"\n"
-"QMenu::item {\n"
-"    padding: 7px 25px;\n"
-"}\n"
-"\n"
-"\n"
-"QMenu::item:selected {\n"
-"    background-color: #087fc9;\n"
-"}\n"
-"\n"
-"\n"
-"/* STATUS BAR */"
-                        "\n"
-"\n"
-"QStatusBar {\n"
-"    background-color: #242424;\n"
-"    color: #aaaaaa;\n"
-"\n"
-"    border: none;\n"
-"}\n"
-"\n"
-"\n"
-"/*  LABELS GENERAUX */\n"
-"\n"
-"QLabel {\n"
-"    color: #ffffff;\n"
-"}\n"
-"\n"
-"\n"
-"/*  SCROLLBARS GENERALES */\n"
-"\n"
-"QScrollBar:vertical {\n"
-"    background-color: #242424;\n"
-"\n"
-"    width: 10px;\n"
-"\n"
-"    border: none;\n"
-"}\n"
-"\n"
-"\n"
-"QScrollBar::handle:vertical {\n"
-"    background-color: #666666;\n"
-"\n"
-"    min-height: 30px;\n"
-"\n"
-"    border-radius: 5px;\n"
-"}\n"
-"\n"
-"\n"
-"QScrollBar::handle:vertical:hover {\n"
-"    background-color: #888888;\n"
-"}\n"
-"\n"
-"\n"
-"QScrollBar::add-line:vertical,\n"
-"QScrollBar::sub-line:vertical {\n"
-"    height: 0px;\n"
-"}\n"
-"\n"
-"\n"
-"QScrollBar::add-page:vertical,\n"
-"QScrollBar::sub-page:vertical {\n"
-"    background: transparent;\n"
-"}\n"
-"\n"
-"\n"
-"/* TOOLTIP */\n"
-"\n"
-"QToolTip {\n"
-"    background-color: #303030;\n"
-"    color: #ffffff;\n"
-"\n"
-"    border: 1px solid #555555;\n"
-"\n"
-"    padding: 5px;\n"
-"}")
+        MainWindow.resize(1280, 800)
+
+        #  STYLESHEET 
+        MainWindow.setStyleSheet(u"""
+            QMainWindow {
+                background-color: #1e1e1e;
+                color: #ffffff;
+            }
+            QWidget {
+                font-family: "Segoe UI", sans-serif;
+                font-size: 13px;
+            }
+
+            /* --- SIDEBAR PRINCIPALE --- */
+            #sidebar {
+                background-color: #181818;
+                border: none;
+            }
+            #sidebar QPushButton {
+                background-color: transparent;
+                border: none;
+                border-radius: 8px;
+                padding: 10px;
+                margin: 4px 2px;
+            }
+            #sidebar QPushButton:hover {
+                background-color: #2b2b2b;
+            }
+            #sidebar QPushButton:pressed, #sidebar QPushButton:checked {
+                background-color: #087fc9;
+            }
+
+            /* --- SUBMENU SIDEBAR --- */
+            #submenu_sidebar {
+                background-color: #181818;
+                border-right: 1px solid #2d2d2d;
+            }
+            #submenu_sidebar QPushButton {
+                background-color: transparent;
+                color: #aaaaaa;
+                border: none;
+                border-radius: 6px;
+                padding: 10px 14px;
+                text-align: left;
+                font-size: 13px;
+                font-weight: 600;
+            }
+            #submenu_sidebar QPushButton:hover {
+                background-color: #252525;
+                color: #ffffff;
+            }
+            #submenu_sidebar QPushButton:checked {
+                background-color: #087fc9;
+                color: #ffffff;
+            }
+
+            /* --- BARRE DE RECHERCHE, FILTRE & BOUTONS --- */
+            #fonction_container {
+                background-color: #252525;
+                border: 1px solid #303030;
+                border-radius: 8px;
+            }
+            #search_bar, #filter_categorie, #btn_actualisation, #btn_sprint {
+                min-height: 36px;
+                max-height: 36px;
+                border-radius: 6px;
+                font-size: 13px;
+            }
+            #search_bar {
+                background-color: #303030;
+                color: #ffffff;
+                border: 1px solid #414141;
+                padding-left: 12px;
+                padding-right: 12px;
+                selection-background-color: #087fc9;
+            }
+            #search_bar:hover, #filter_categorie:hover { border: 1px solid #555555; }
+            #search_bar:focus, #filter_categorie:focus { border: 1px solid #087fc9; }
+
+            #filter_categorie {
+                background-color: #303030;
+                color: #ffffff;
+                border: 1px solid #414141;
+                padding-left: 10px;
+                padding-right: 10px;
+            }
+            #filter_categorie QAbstractItemView {
+                background-color: #2b2b2b;
+                color: #ffffff;
+                border: 1px solid #414141;
+                selection-background-color: #087fc9;
+                selection-color: #ffffff;
+            }
+
+            #btn_sprint, #btn_actualisation {
+                background-color: #087fc9;
+                color: #ffffff;
+                border: none;
+                font-weight: 600;
+                padding: 0px 18px;
+            }
+            #btn_sprint:hover, #btn_actualisation:hover { background-color: #0b91df; }
+            #btn_sprint:pressed, #btn_actualisation:pressed { background-color: #066ba8; }
+
+            /* --- BOUTON VALIDER PAIEMENT --- */
+            #btn_valid_shop {
+                background-color: #087fc9;
+                color: #ffffff;
+                border: none;
+                border-radius: 8px;
+                min-height: 46px;
+                font-size: 15px;
+                font-weight: bold;
+            }
+            #btn_valid_shop:hover { background-color: #0b91df; }
+            #btn_valid_shop:pressed { background-color: #066ba8; }
+
+            /* --- TABLEAUX --- */
+            #product_table, #table_panier {
+                background-color: #252525;
+                color: #f0f0f0;
+                border: 1px solid #333333;
+                border-radius: 8px;
+                gridline-color: #333333;
+                selection-background-color: #087fc9;
+                selection-color: #ffffff;
+            }
+            #product_table::item { padding: 6px 10px; }
+            #table_panier { font-size: 14px; }
+            #table_panier::item {
+                padding: 5px 4px;
+                font-weight: 600;
+            }
+
+            #product_table::item:alternate, #table_panier::item:alternate { background-color: #2c2c2c; }
+            #product_table::item:hover, #table_panier::item:hover { background-color: #383838; }
+            
+            QHeaderView::section {
+                background-color: #1a1a1a;
+                color: #087fc9;
+                border: none;
+                border-bottom: 2px solid #087fc9;
+                border-right: 1px solid #2e2e2e;
+                padding: 8px;
+                font-weight: bold;
+                font-size: 13px;
+            }
+
+            /* --- PANNEAUX DÉTAILS ET PANIER --- */
+            #panier_container, #detail_product_container {
+                background-color: #252525;
+                border: 1px solid #333333;
+                border-radius: 8px;
+            }
+            #label {
+                color: #ffffff;
+                font-size: 18px;
+                font-weight: 700;
+            }
+            #panier_total_container {
+                background-color: #1a1a1a;
+                border: 1px solid #087fc9;
+                border-radius: 8px;
+                min-height: 40px;
+            }
+            #panier_total_label {
+                color: #087fc9;
+                font-size: 18px;
+                font-weight: bold;
+            }
+            
+            /* --- INFORMATIONS CLIENT --- */
+            #client_label_name, #client_label_num, #client_label_location {
+                font-size: 18px;
+                color: #cccccc;
+                font-weight: 800;
+            }
+            #client_name_text, #client_number_text, #client_location_text {
+                font-size: 18px;
+                background-color: #303030;
+                color: #ffffff;
+                border: 1px solid #414141;
+                border-radius: 6px;
+                padding: 6px 10px;
+                min-height: 32px;
+            }
+            #client_name_text:focus, #client_number_text:focus, #client_location_text:focus { 
+                border: 1px solid #087fc9; 
+            }
+
+            /* --- DÉTAILS ET DESCRIPTION --- */
+            #product_name, #product_quantite, #product_cell_price {
+                color: #ffffff;
+                font-size: 20px;
+                font-weight: bold;
+            }
+            #product_description_container {
+                background-color: #1e1e1e;
+                border: 1px solid #333333;
+                border-radius: 6px;
+                padding: 8px;
+            }
+            #desctiption_text {
+                color: #e0e0e0;
+                font-size: 16px;
+                line-height: 1.4;
+            }
+
+            /* --- BARRES DE MENU ET STATUS --- */
+            QMenuBar { background-color: #181818; color: #ffffff; border: none; }
+            QMenuBar::item:selected { background-color: #333333; }
+            QStatusBar { background-color: #181818; color: #aaaaaa; }
+        """)
+
+        self.auth_container = AuthContainer(MainWindow)
+        # self.setCentralWidget(self.auth_container)
+        self.auth_container.login_page.login_success.connect(self.on_login_success)
+
+        # Layout principal horizontal
         self.centralwidget = QWidget(MainWindow)
         self.centralwidget.setObjectName(u"centralwidget")
+        self.main_hlayout = QHBoxLayout(self.centralwidget)
+        self.main_hlayout.setSpacing(0)
+        self.main_hlayout.setContentsMargins(0, 0, 0, 0)
+
+        #  SIDEBAR 
         self.sidebar = QFrame(self.centralwidget)
         self.sidebar.setObjectName(u"sidebar")
-        self.sidebar.setGeometry(QRect(0, 0, 50, 871))
-        self.sidebar.setMinimumSize(QSize(50, 0))
-        self.sidebar.setMaximumSize(QSize(50, 16777215))
-        self.sidebar.setStyleSheet(u"heigth: 100%;\n"
-"width: 60px;")
-        self.sidebar.setFrameShape(QFrame.Shape.StyledPanel)
-        self.sidebar.setFrameShadow(QFrame.Shadow.Raised)
+        self.sidebar.setFixedWidth(60)
+
+        self.sidebar_layout = QVBoxLayout(self.sidebar)
+        self.sidebar_layout.setContentsMargins(5, 15, 5, 15)
+        self.sidebar_layout.setSpacing(10)
+
+        img_dir = os.path.join(os.getcwd(), "res", "image")
+
+        icon_explore = QIcon(os.path.join(img_dir, "explore_data2.png"))
+        icon_add = QIcon(os.path.join(img_dir, "add_data2.png"))
+        icon_cart = QIcon(os.path.join(img_dir, "cart2.png"))
+        icon_account = QIcon(os.path.join(img_dir, "account2.png"))
+        icon_param = QIcon(os.path.join(img_dir, "param2.png"))
+
+        icon_size = QSize(28, 28)
+
         self.btn_dashboard = QPushButton(self.sidebar)
-        self.btn_dashboard.setObjectName(u"btn_dashboard")
-        self.btn_dashboard.setGeometry(QRect(10, 10, 31, 31))
+        self.btn_dashboard.setIcon(icon_explore)
+        self.btn_dashboard.setIconSize(icon_size)
+        self.btn_dashboard.setCheckable(True)
+        self.btn_dashboard.setToolTip(tr("dashboard", "main_window"))
+
         self.btn_add = QPushButton(self.sidebar)
-        self.btn_add.setObjectName(u"btn_add")
-        self.btn_add.setGeometry(QRect(10, 50, 31, 31))
+        self.btn_add.setIcon(icon_add)
+        self.btn_add.setIconSize(icon_size)
+        self.btn_add.setCheckable(True)
+        self.btn_add.setToolTip(tr("products", "main_window"))
+
         self.btn_cart = QPushButton(self.sidebar)
-        self.btn_cart.setObjectName(u"btn_cart")
-        self.btn_cart.setGeometry(QRect(10, 90, 31, 31))
+        self.btn_cart.setIcon(icon_cart)
+        self.btn_cart.setIconSize(icon_size)
+        self.btn_cart.setCheckable(True)
+        self.btn_cart.setToolTip(tr("sales", "main_window"))
+
+        self.sidebar_layout.addWidget(self.btn_dashboard)
+        self.sidebar_layout.addWidget(self.btn_add)
+        self.sidebar_layout.addWidget(self.btn_cart)
+
+        self.sidebar_spacer = QSpacerItem(20, 40, QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Expanding)
+        self.sidebar_layout.addItem(self.sidebar_spacer)
+
         self.btn_profile = QPushButton(self.sidebar)
-        self.btn_profile.setObjectName(u"btn_profile")
-        self.btn_profile.setGeometry(QRect(10, 740, 31, 31))
+        self.btn_profile.setIcon(icon_account)
+        self.btn_profile.setIconSize(icon_size)
+        self.btn_profile.setCheckable(True)
+        self.btn_profile.setToolTip(tr("profile", "main_window"))
+
         self.btn_settings = QPushButton(self.sidebar)
-        self.btn_settings.setObjectName(u"btn_settings")
-        self.btn_settings.setGeometry(QRect(10, 790, 31, 31))
-        self.container = QFrame(self.centralwidget)
+        self.btn_settings.setIcon(icon_param)
+        self.btn_settings.setIconSize(icon_size)
+        self.btn_settings.setCheckable(True)
+        self.btn_settings.setToolTip(tr("settings", "main_window"))
+
+        self.sidebar_layout.addWidget(self.btn_profile)
+        self.sidebar_layout.addWidget(self.btn_settings)
+
+        self.main_hlayout.addWidget(self.sidebar)
+
+        #  STACKED WIDGET PRINCIPAL 
+        self.stacked_widget = QStackedWidget(self.centralwidget)
+
+        # PAGE LOGIN (INDEX 0)
+        self.page_login = LoginWidget()
+        self.role_config_widget = RoleConfigWidget()
+        self.page_login.login_success.connect(self.on_login_success)
+        self.page_login.goto_config.connect(lambda: self.stacked_widget.setCurrentWidget(self.role_config_widget))
+        self.role_config_widget.back_to_login.connect(lambda: self.stacked_widget.setCurrentWidget(self.page_login))
+        self.page_login.login_success.connect(self.on_login_success)
+
+        #  PAGE CAISSE (INDEX 1)
+        self.page_cart = QWidget()
+        self.page_cart_layout = QVBoxLayout(self.page_cart)
+        self.page_cart_layout.setContentsMargins(12, 12, 12, 12)
+        self.page_cart_layout.setSpacing(12)
+
+        self.container = QFrame(self.page_cart)
         self.container.setObjectName(u"container")
-        self.container.setGeometry(QRect(60, 10, 1141, 581))
-        self.container.setFrameShape(QFrame.Shape.StyledPanel)
-        self.container.setFrameShadow(QFrame.Shadow.Raised)
-        self.fonction_container = QFrame(self.container)
+        self.container_hlayout = QHBoxLayout(self.container)
+        self.container_hlayout.setContentsMargins(0, 0, 0, 0)
+        self.container_hlayout.setSpacing(12)
+
+        self.products_section = QWidget(self.container)
+        self.products_vlayout = QVBoxLayout(self.products_section)
+        self.products_vlayout.setContentsMargins(0, 0, 0, 0)
+        self.products_vlayout.setSpacing(10)
+
+        self.fonction_container = QFrame(self.products_section)
         self.fonction_container.setObjectName(u"fonction_container")
-        self.fonction_container.setGeometry(QRect(10, 10, 811, 44))
-        self.fonction_container.setFrameShape(QFrame.Shape.StyledPanel)
-        self.fonction_container.setFrameShadow(QFrame.Shadow.Raised)
+        self.fonction_hlayout = QHBoxLayout(self.fonction_container)
+        self.fonction_hlayout.setContentsMargins(10, 8, 10, 8)
+        self.fonction_hlayout.setSpacing(8)
+
+        self.filter_categorie = QComboBox(self.fonction_container)
+        self.filter_categorie.setObjectName(u"filter_categorie")
+
         self.search_bar = QLineEdit(self.fonction_container)
         self.search_bar.setObjectName(u"search_bar")
-        self.search_bar.setGeometry(QRect(261, 10, 311, 24))
+
         self.btn_actualisation = QPushButton(self.fonction_container)
         self.btn_actualisation.setObjectName(u"btn_actualisation")
-        self.btn_actualisation.setGeometry(QRect(595, 10, 80, 24))
+
         self.btn_sprint = QPushButton(self.fonction_container)
         self.btn_sprint.setObjectName(u"btn_sprint")
-        self.btn_sprint.setGeometry(QRect(681, 10, 80, 24))
-        self.filter_categorie = QComboBox(self.fonction_container)
-        self.filter_categorie.addItem("")
-        self.filter_categorie.addItem("")
-        self.filter_categorie.addItem("")
-        self.filter_categorie.addItem("")
-        self.filter_categorie.setObjectName(u"filter_categorie")
-        self.filter_categorie.setGeometry(QRect(10, 10, 221, 24))
+
+        self.fonction_hlayout.addWidget(self.filter_categorie)
+        self.fonction_hlayout.addWidget(self.search_bar, stretch=1)
+        self.fonction_hlayout.addWidget(self.btn_actualisation)
+        self.fonction_hlayout.addWidget(self.btn_sprint)
+
+        self.products_vlayout.addWidget(self.fonction_container)
+
+        self.product_table = QTableWidget(self.products_section)
+        self.product_table.setObjectName(u"product_table")
+        self.product_table.setColumnCount(4)
+        self.product_table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+        self.product_table.setAlternatingRowColors(True)
+        self.product_table.horizontalHeader().setStretchLastSection(True)
+        self.product_table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
+
+        self.products_vlayout.addWidget(self.product_table)
+        self.container_hlayout.addWidget(self.products_section, stretch=3)
+
         self.panier_container = QFrame(self.container)
         self.panier_container.setObjectName(u"panier_container")
-        self.panier_container.setGeometry(QRect(840, 10, 291, 551))
-        self.panier_container.setFrameShape(QFrame.Shape.StyledPanel)
-        self.panier_container.setFrameShadow(QFrame.Shadow.Raised)
-        self.list_panier = QListWidget(self.panier_container)
-        self.list_panier.setObjectName(u"list_panier")
-        self.list_panier.setGeometry(QRect(10, 50, 271, 291))
-        self.panier_client_container = QFrame(self.panier_container)
-        self.panier_client_container.setObjectName(u"panier_client_container")
-        self.panier_client_container.setGeometry(QRect(10, 400, 271, 91))
-        self.panier_client_container.setFrameShape(QFrame.Shape.StyledPanel)
-        self.panier_client_container.setFrameShadow(QFrame.Shadow.Raised)
-        self.client_name = QTextEdit(self.panier_client_container)
-        self.client_name.setObjectName(u"client_name")
-        self.client_name.setGeometry(QRect(10, 10, 101, 31))
-        self.client_numero = QTextEdit(self.panier_client_container)
-        self.client_numero.setObjectName(u"client_numero")
-        self.client_numero.setGeometry(QRect(10, 50, 101, 31))
-        self.client_name_text = QLineEdit(self.panier_client_container)
-        self.client_name_text.setObjectName(u"client_name_text")
-        self.client_name_text.setGeometry(QRect(120, 10, 141, 31))
-        self.client_number_text = QLineEdit(self.panier_client_container)
-        self.client_number_text.setObjectName(u"client_number_text")
-        self.client_number_text.setGeometry(QRect(120, 50, 141, 31))
-        self.btn_valid_shop = QPushButton(self.panier_container)
-        self.btn_valid_shop.setObjectName(u"btn_valid_shop")
-        self.btn_valid_shop.setGeometry(QRect(10, 510, 271, 31))
+        self.panier_vlayout = QVBoxLayout(self.panier_container)
+        self.panier_vlayout.setContentsMargins(12, 12, 12, 12)
+        self.panier_vlayout.setSpacing(10)
+
         self.label = QLabel(self.panier_container)
         self.label.setObjectName(u"label")
-        self.label.setGeometry(QRect(20, 10, 261, 31))
+        self.label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+
+        self.table_panier = QTableWidget(self.panier_container)
+        self.table_panier.setObjectName(u"table_panier")
+        self.table_panier.setColumnCount(4)
+        self.table_panier.verticalHeader().setDefaultSectionSize(40)
+        self.table_panier.verticalHeader().setVisible(False)
+        
+        panier_header = self.table_panier.horizontalHeader()
+        panier_header.setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
+        panier_header.setSectionResizeMode(1, QHeaderView.ResizeMode.Interactive)
+        panier_header.setSectionResizeMode(2, QHeaderView.ResizeMode.ResizeToContents)
+        panier_header.setSectionResizeMode(3, QHeaderView.ResizeMode.Fixed)
+        self.table_panier.setColumnWidth(1, 80)
+        self.table_panier.setColumnWidth(3, 40)
+
         self.panier_total_container = QFrame(self.panier_container)
         self.panier_total_container.setObjectName(u"panier_total_container")
-        self.panier_total_container.setGeometry(QRect(10, 350, 271, 41))
-        self.panier_total_container.setFrameShape(QFrame.Shape.StyledPanel)
-        self.panier_total_container.setFrameShadow(QFrame.Shadow.Raised)
+        self.total_hlayout = QHBoxLayout(self.panier_total_container)
+        self.total_hlayout.setContentsMargins(0, 0, 0, 0)
+
         self.panier_total_label = QLabel(self.panier_total_container)
         self.panier_total_label.setObjectName(u"panier_total_label")
-        self.panier_total_label.setGeometry(QRect(60, 10, 37, 16))
-        self.panier_total_text = QLabel(self.panier_total_container)
-        self.panier_total_text.setObjectName(u"panier_total_text")
-        self.panier_total_text.setGeometry(QRect(110, 10, 81, 16))
-        self.product_table = QTableWidget(self.container)
-        if (self.product_table.columnCount() < 4):
-            self.product_table.setColumnCount(4)
-        __qtablewidgetitem = QTableWidgetItem()
-        self.product_table.setHorizontalHeaderItem(0, __qtablewidgetitem)
-        __qtablewidgetitem1 = QTableWidgetItem()
-        self.product_table.setHorizontalHeaderItem(1, __qtablewidgetitem1)
-        __qtablewidgetitem2 = QTableWidgetItem()
-        self.product_table.setHorizontalHeaderItem(2, __qtablewidgetitem2)
-        __qtablewidgetitem3 = QTableWidgetItem()
-        self.product_table.setHorizontalHeaderItem(3, __qtablewidgetitem3)
-        self.product_table.setObjectName(u"product_table")
-        self.product_table.setGeometry(QRect(10, 60, 811, 501))
-        self.product_table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
-        self.product_table.setHorizontalScrollMode(QAbstractItemView.ScrollMode.ScrollPerItem)
-        self.product_table.setSortingEnabled(False)
-        self.product_table.setColumnCount(4)
-        self.product_table.setSupportedDragActions(Qt.DropAction.CopyAction|Qt.DropAction.MoveAction)
-        self.product_table.horizontalHeader().setVisible(True)
-        self.product_table.horizontalHeader().setCascadingSectionResizes(False)
-        self.product_table.horizontalHeader().setHighlightSections(True)
-        self.product_table.horizontalHeader().setProperty(u"showSortIndicator", False)
-        self.product_table.horizontalHeader().setStretchLastSection(True)
-        self.product_table.verticalHeader().setVisible(True)
-        self.detail_product_container = QFrame(self.centralwidget)
+        self.panier_total_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.total_hlayout.addWidget(self.panier_total_label)
+
+        self.panier_client_container = QFrame(self.panier_container)
+        self.client_form_layout = QFormLayout(self.panier_client_container)
+        self.client_form_layout.setContentsMargins(0, 5, 0, 5)
+        self.client_form_layout.setSpacing(8)
+
+        # Label et champ pour le nom du client
+        self.client_label_name = QLabel(self.panier_client_container)
+        self.client_label_name.setObjectName(u"client_label_name")
+        self.client_name_text = QLineEdit(self.panier_client_container)
+        self.client_name_text.setObjectName(u"client_name_text")
+
+        # Label et champ pour le numéro de téléphone
+        self.client_label_num = QLabel(self.panier_client_container)
+        self.client_label_num.setObjectName(u"client_label_num")
+        self.client_number_text = QLineEdit(self.panier_client_container)
+        self.client_number_text.setObjectName(u"client_number_text")
+
+        # Label et champ pour la localisation
+        self.client_label_location = QLabel(self.panier_client_container)
+        self.client_label_location.setObjectName(u"client_label_location")
+        self.client_location_text = QLineEdit(self.panier_client_container)
+        self.client_location_text.setObjectName(u"client_location_text")
+
+        # Ajout des champs au formulaire
+        self.client_form_layout.addRow(self.client_label_name, self.client_name_text)
+        self.client_form_layout.addRow(self.client_label_num, self.client_number_text)
+        self.client_form_layout.addRow(self.client_label_location, self.client_location_text)
+
+        self.btn_valid_shop = QPushButton(self.panier_container)
+        self.btn_valid_shop.setObjectName(u"btn_valid_shop")
+
+        self.panier_vlayout.addWidget(self.label)
+        self.panier_vlayout.addWidget(self.table_panier)
+        self.panier_vlayout.addWidget(self.panier_total_container)
+        self.panier_vlayout.addWidget(self.panier_client_container)
+        self.panier_vlayout.addWidget(self.btn_valid_shop)
+
+        self.container_hlayout.addWidget(self.panier_container, stretch=1)
+        self.page_cart_layout.addWidget(self.container, stretch=3)
+
+        self.detail_product_container = QFrame(self.page_cart)
         self.detail_product_container.setObjectName(u"detail_product_container")
-        self.detail_product_container.setGeometry(QRect(60, 600, 1141, 241))
-        self.detail_product_container.setFrameShape(QFrame.Shape.StyledPanel)
-        self.detail_product_container.setFrameShadow(QFrame.Shadow.Raised)
+        self.detail_vlayout = QVBoxLayout(self.detail_product_container)
+        self.detail_vlayout.setContentsMargins(12, 12, 12, 12)
+        self.detail_vlayout.setSpacing(8)
+
         self.frame = QFrame(self.detail_product_container)
-        self.frame.setObjectName(u"frame")
-        self.frame.setGeometry(QRect(10, 10, 1121, 51))
-        self.frame.setFrameShape(QFrame.Shape.StyledPanel)
-        self.frame.setFrameShadow(QFrame.Shadow.Raised)
+        self.frame_hlayout = QHBoxLayout(self.frame)
+        self.frame_hlayout.setContentsMargins(0, 0, 0, 0)
+
         self.product_name = QLabel(self.frame)
         self.product_name.setObjectName(u"product_name")
-        self.product_name.setGeometry(QRect(30, 10, 221, 31))
-        self.quantite_stock = QLabel(self.frame)
-        self.quantite_stock.setObjectName(u"quantite_stock")
-        self.quantite_stock.setGeometry(QRect(840, 10, 261, 31))
-        self.quantite_stock_2 = QLabel(self.frame)
-        self.quantite_stock_2.setObjectName(u"quantite_stock_2")
-        self.quantite_stock_2.setGeometry(QRect(560, 10, 261, 31))
+        self.product_quantite = QLabel(self.frame)
+        self.product_quantite.setObjectName(u"product_quantite")
+        self.product_cell_price = QLabel(self.frame)
+        self.product_cell_price.setObjectName(u"product_cell_price")
+
+        self.frame_hlayout.addWidget(self.product_name)
+        self.frame_hlayout.addWidget(self.product_quantite)
+        self.frame_hlayout.addWidget(self.product_cell_price)
+
         self.product_description_container = QFrame(self.detail_product_container)
         self.product_description_container.setObjectName(u"product_description_container")
-        self.product_description_container.setGeometry(QRect(10, 70, 1121, 141))
-        self.product_description_container.setFrameShape(QFrame.Shape.StyledPanel)
-        self.product_description_container.setFrameShadow(QFrame.Shadow.Raised)
+        self.desc_hlayout = QHBoxLayout(self.product_description_container)
+
         self.desctiption_text = QLabel(self.product_description_container)
         self.desctiption_text.setObjectName(u"desctiption_text")
-        self.desctiption_text.setGeometry(QRect(10, 10, 1101, 121))
+        self.desctiption_text.setWordWrap(True)
+
+        self.desc_hlayout.addWidget(self.desctiption_text)
+
+        self.detail_vlayout.addWidget(self.frame)
+        self.detail_vlayout.addWidget(self.product_description_container)
+
+        self.page_cart_layout.addWidget(self.detail_product_container, stretch=1)
+
+        # PAGE GESTION DU STOCK (INDEX 2) 
+        self.page_add = QWidget()
+        self.page_add_layout = QHBoxLayout(self.page_add)
+        self.page_add_layout.setContentsMargins(0, 0, 0, 0)
+        self.page_add_layout.setSpacing(0)
+
+        self.submenu_sidebar = QFrame(self.page_add)
+        self.submenu_sidebar.setObjectName(u"submenu_sidebar")
+        self.submenu_sidebar.setFixedWidth(200)
+
+        self.submenu_layout = QVBoxLayout(self.submenu_sidebar)
+        self.submenu_layout.setContentsMargins(10, 15, 10, 15)
+        self.submenu_layout.setSpacing(6)
+
+        self.submenu_title = QLabel(self.submenu_sidebar)
+        self.submenu_title.setStyleSheet("color: #ffffff; font-size: 24px; font-weight: bold; padding: 5px 8px 30px 8px;")
+        self.submenu_layout.addWidget(self.submenu_title)
+
+        self.btn_sub_boutique = QPushButton(self.submenu_sidebar)
+        self.btn_sub_magasin = QPushButton(self.submenu_sidebar)
+        self.btn_sub_categorie = QPushButton(self.submenu_sidebar)
+
+        for btn in [self.btn_sub_boutique, self.btn_sub_magasin, self.btn_sub_categorie]:
+            btn.setCheckable(True)
+            btn.setStyleSheet("font-size: 20px; font-weight: bold;")
+            self.submenu_layout.addWidget(btn)
+
+        self.btn_sub_boutique.setChecked(True)
+
+        self.submenu_spacer = QSpacerItem(20, 40, QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Expanding)
+        self.submenu_layout.addItem(self.submenu_spacer)
+
+        self.sub_stacked_widget = QStackedWidget(self.page_add)
+
+        self.page_sub_boutique = BoutiqueWidget()
+        self.page_sub_magasin = MagasinWidget()
+        self.magasin_controller = MagasinController(
+            view=self.page_sub_magasin,
+            boutique_controller=self.page_sub_boutique.controller
+        )
+
+        self.page_sub_categorie = CategorieWidget()
+        self.categorie_controller = CategorieController(
+            view=self.page_sub_categorie,
+            boutique_controller=self.page_sub_boutique.controller,
+            magasin_controller=self.magasin_controller
+        )
+        self.magasin_controller.categorie_controller = self.categorie_controller
+
+        self.sub_stacked_widget.addWidget(self.page_sub_boutique)
+        self.sub_stacked_widget.addWidget(self.page_sub_magasin)
+        self.sub_stacked_widget.addWidget(self.page_sub_categorie)
+
+        self.page_add_layout.addWidget(self.submenu_sidebar)
+        self.page_add_layout.addWidget(self.sub_stacked_widget)
+
+        self.setup_sub_navigation()
+
+        #  AUTRES PAGES 
+        self.page_explore = ExplorationMainWidget()  # Index 3
+
+        self.page_account = ProfileWidget()          
+
+        if hasattr(self.page_account, "logged_out"):
+            self.page_account.logged_out.connect(self.on_logout)
+
+        self.page_settings = PageSettings()
+        self.settings_controller = SettingsController(
+            view=self.page_settings,
+            current_user=self.get_current_user()
+        )
+
+        # Connecter le changement de langue des paramètres
+        if hasattr(self.page_settings, 'language_changed'):
+            self.page_settings.language_changed.connect(self.on_language_changed)
+
+        # Ajout des pages au StackedWidget principal
+        self.stacked_widget.addWidget(self.page_login)    # Index 0
+        self.stacked_widget.addWidget(self.page_cart)     # Index 1
+        self.stacked_widget.addWidget(self.page_add)      # Index 2
+        self.stacked_widget.addWidget(self.page_explore)  # Index 3
+        self.stacked_widget.addWidget(self.page_account)  # Index 4
+        self.stacked_widget.addWidget(self.page_settings) # Index 5
+        self.stacked_widget.addWidget(self.role_config_widget)
+
+        self.main_hlayout.addWidget(self.stacked_widget)
         MainWindow.setCentralWidget(self.centralwidget)
+
+        # MenuBar & StatusBar
         self.menubar = QMenuBar(MainWindow)
         self.menubar.setObjectName(u"menubar")
-        self.menubar.setGeometry(QRect(0, 0, 1219, 26))
         MainWindow.setMenuBar(self.menubar)
+
         self.statusbar = QStatusBar(MainWindow)
         self.statusbar.setObjectName(u"statusbar")
         MainWindow.setStatusBar(self.statusbar)
 
+        # Initialisation de la navigation et vérification de la session
+        self.setup_navigation()
         self.retranslateUi(MainWindow)
-
         QMetaObject.connectSlotsByName(MainWindow)
-    # setupUi
+
+        # Auto-login au démarrage
+        self.check_auto_login()
+
+    def setup_navigation(self):
+        self.nav_list = [
+            (self.btn_cart, 1),
+            (self.btn_add, 2),
+            (self.btn_dashboard, 3),
+            (self.btn_profile, 4),
+            (self.btn_settings, 5)
+        ]
+
+        for btn, page_idx in self.nav_list:
+            btn.clicked.connect(lambda checked, idx=page_idx, target_btn=btn: self.switch_page(target_btn, idx))
+
+    def switch_page(self, selected_btn, page_index):
+        for btn, _ in self.nav_list:
+            btn.setChecked(btn == selected_btn)
+        self.stacked_widget.setCurrentIndex(page_index)
+        
+        # Mettre à jour les traductions quand on change de page
+        if hasattr(self, 'retranslateUi'):
+            self.retranslateUi(self.stacked_widget.window())
+
+    def setup_sub_navigation(self):
+        self.sub_nav_list = [
+            (self.btn_sub_boutique, 0),
+            (self.btn_sub_magasin, 1),
+            (self.btn_sub_categorie, 2)
+        ]
+
+        for btn, sub_idx in self.sub_nav_list:
+            btn.clicked.connect(lambda checked, idx=sub_idx, target_btn=btn: self.switch_sub_page(target_btn, idx))
+
+    def switch_sub_page(self, selected_btn, sub_page_index):
+        for btn, _ in self.sub_nav_list:
+            btn.setChecked(btn == selected_btn)
+        self.sub_stacked_widget.setCurrentIndex(sub_page_index)
+
+    def on_language_changed(self, language_code):
+        """Gère le changement de langue dans les paramètres."""
+        # Mettre à jour le gestionnaire de traduction
+        self.translation_manager.set_language(language_code)
+        
+        # Mettre à jour l'interface principale
+        if hasattr(self, 'retranslateUi'):
+            self.retranslateUi(self.stacked_widget.window())
+        
+        # Mettre à jour les tooltips de la sidebar
+        self.btn_dashboard.setToolTip(tr("dashboard", "main_window"))
+        self.btn_add.setToolTip(tr("products", "main_window"))
+        self.btn_cart.setToolTip(tr("sales", "main_window"))
+        self.btn_profile.setToolTip(tr("profile", "main_window"))
+        self.btn_settings.setToolTip(tr("settings", "main_window"))
+        
+        # Mettre à jour le sous-menu
+        self.submenu_title.setText(tr("stock_management", "main_window"))
+        self.btn_sub_boutique.setText(tr("boutique", "main_window"))
+        self.btn_sub_magasin.setText(tr("grand_magasin", "main_window"))
+        self.btn_sub_categorie.setText(tr("categorie", "main_window"))
 
     def retranslateUi(self, MainWindow):
-        MainWindow.setWindowTitle(QCoreApplication.translate("MainWindow", u"MainWindow", None))
-        self.btn_dashboard.setText(QCoreApplication.translate("MainWindow", u"PushButton", None))
-        self.btn_add.setText(QCoreApplication.translate("MainWindow", u"PushButton", None))
-        self.btn_cart.setText(QCoreApplication.translate("MainWindow", u"PushButton", None))
-        self.btn_profile.setText(QCoreApplication.translate("MainWindow", u"PushButton", None))
-        self.btn_settings.setText(QCoreApplication.translate("MainWindow", u"PushButton", None))
-        self.search_bar.setPlaceholderText(QCoreApplication.translate("MainWindow", u"Rechercher un produit ...", None))
-        self.btn_actualisation.setText(QCoreApplication.translate("MainWindow", u"RESET", None))
-        self.btn_sprint.setText(QCoreApplication.translate("MainWindow", u"PushButton", None))
-        self.filter_categorie.setItemText(0, QCoreApplication.translate("MainWindow", u"Toutes les cat\u00e9gories", None))
-        self.filter_categorie.setItemText(1, QCoreApplication.translate("MainWindow", u"Ordinateur", None))
-        self.filter_categorie.setItemText(2, QCoreApplication.translate("MainWindow", u"T\u00e9l\u00e9phone", None))
-        self.filter_categorie.setItemText(3, QCoreApplication.translate("MainWindow", u"\u00c9cran", None))
+        MainWindow.setWindowTitle(tr("app_title", "main_window"))
+        
+        # Barre de recherche et boutons
+        self.search_bar.setPlaceholderText(tr("search_placeholder", "main_window"))
+        self.btn_actualisation.setText(tr("reload", "main_window"))
+        self.btn_sprint.setText(tr("sprint", "main_window"))
+        
+        # Filtre catégorie
+        self.filter_categorie.clear()
+        self.filter_categorie.addItem(tr("all_categories", "main_window"))
+        self.filter_categorie.addItem(tr("category_computer", "main_window"))
+        self.filter_categorie.addItem(tr("category_phone", "main_window"))
+        self.filter_categorie.addItem(tr("category_screen", "main_window"))
+        
+        # Informations client
+        self.client_label_name.setText(tr("client_name", "main_window"))
+        self.client_label_num.setText(tr("client_phone", "main_window"))
+        self.client_label_location.setText(tr("client_location", "main_window"))
+        self.client_name_text.setPlaceholderText(tr("client_name_placeholder", "main_window"))
+        self.client_number_text.setPlaceholderText(tr("client_phone_placeholder", "main_window"))
+        self.client_location_text.setPlaceholderText(tr("client_location_placeholder", "main_window"))
+        self.btn_valid_shop.setText(tr("validate_payment", "main_window"))
+        
+        # Panier
+        self.label.setText(tr("cart_title", "main_window"))
+        self.panier_total_label.setText(tr("total_label", "main_window"))
+        
+        # En-têtes du tableau des produits
+        headers = [
+            tr("product_name_header", "main_window"),
+            tr("category_header", "main_window"),
+            tr("sale_price_header", "main_window"),
+            tr("discount_price_header", "main_window")
+        ]
+        for i, header_text in enumerate(headers):
+            item = self.product_table.horizontalHeaderItem(i)
+            if item:
+                item.setText(header_text)
+        
+        # Détails du produit
+        self.product_name.setText(tr("name_placeholder", "main_window"))
+        self.product_cell_price.setText(tr("price_placeholder", "main_window"))
+        self.product_quantite.setText(tr("quantity_placeholder", "main_window"))
+        self.desctiption_text.setText(tr("description_placeholder", "main_window"))
+        
+        # Sous-menu
+        self.submenu_title.setText(tr("stock_management", "main_window"))
+        self.btn_sub_boutique.setText(tr("boutique", "main_window"))
+        self.btn_sub_magasin.setText(tr("grand_magasin", "main_window"))
+        self.btn_sub_categorie.setText(tr("categorie", "main_window"))
 
-        self.client_name.setHtml(QCoreApplication.translate("MainWindow", u"<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.0//EN\" \"http://www.w3.org/TR/REC-html40/strict.dtd\">\n"
-"<html><head><meta name=\"qrichtext\" content=\"1\" /><meta charset=\"utf-8\" /><style type=\"text/css\">\n"
-"p, li { white-space: pre-wrap; }\n"
-"hr { height: 1px; border-width: 0; }\n"
-"li.unchecked::marker { content: \"\\2610\"; }\n"
-"li.checked::marker { content: \"\\2612\"; }\n"
-"</style></head><body style=\" font-family:'Segoe UI'; font-size:12px; font-weight:400; font-style:normal;\">\n"
-"<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" font-size:9pt;\">Nom client</span></p></body></html>", None))
-        self.client_numero.setHtml(QCoreApplication.translate("MainWindow", u"<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.0//EN\" \"http://www.w3.org/TR/REC-html40/strict.dtd\">\n"
-"<html><head><meta name=\"qrichtext\" content=\"1\" /><meta charset=\"utf-8\" /><style type=\"text/css\">\n"
-"p, li { white-space: pre-wrap; }\n"
-"hr { height: 1px; border-width: 0; }\n"
-"li.unchecked::marker { content: \"\\2610\"; }\n"
-"li.checked::marker { content: \"\\2612\"; }\n"
-"</style></head><body style=\" font-family:'Segoe UI'; font-size:12px; font-weight:400; font-style:normal;\">\n"
-"<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" font-size:9pt;\">Numero client</span></p></body></html>", None))
-        self.client_name_text.setText("")
-        self.btn_valid_shop.setText(QCoreApplication.translate("MainWindow", u"Valider le paiement", None))
-        self.label.setText(QCoreApplication.translate("MainWindow", u"Panier d'achat", None))
-        self.panier_total_label.setText(QCoreApplication.translate("MainWindow", u"TOTAL:", None))
-        self.panier_total_text.setText(QCoreApplication.translate("MainWindow", u"0", None))
-        ___qtablewidgetitem = self.product_table.horizontalHeaderItem(0)
-        ___qtablewidgetitem.setText(QCoreApplication.translate("MainWindow", u"Nom", None))
-        ___qtablewidgetitem1 = self.product_table.horizontalHeaderItem(1)
-        ___qtablewidgetitem1.setText(QCoreApplication.translate("MainWindow", u"Categorie", None))
-        ___qtablewidgetitem2 = self.product_table.horizontalHeaderItem(2)
-        ___qtablewidgetitem2.setText(QCoreApplication.translate("MainWindow", u"Prix_Vente", None))
-        ___qtablewidgetitem3 = self.product_table.horizontalHeaderItem(3)
-        ___qtablewidgetitem3.setText(QCoreApplication.translate("MainWindow", u"Prix_Reduction", None))
-        self.product_name.setText(QCoreApplication.translate("MainWindow", u"Name", None))
-        self.quantite_stock.setText(QCoreApplication.translate("MainWindow", u"0", None))
-        self.quantite_stock_2.setText(QCoreApplication.translate("MainWindow", u"Quantit\u00e9 en stock", None))
-        self.desctiption_text.setText(QCoreApplication.translate("MainWindow", u"descirption", None))
-    # retranslateUi
+    # Gestion des roles
+    def check_auto_login(self):
+        # 1. Chemin absolu basé sur l'emplacement de ce fichier Python (dossier View)
+        base_dir = os.path.dirname(os.path.abspath(__file__))
+        current_file = os.path.join(base_dir, "current_user.json")
+        
+        user_data = None
+        
+        if os.path.exists(current_file):
+            try:
+                with open(current_file, "r", encoding="utf-8") as f:
+                    user_data = json.load(f)
+            except Exception as e:
+                print(f"Erreur lors de la lecture du JSON : {e}")
+        else:
+            print(f"Fichier introuvable : {current_file}")
 
+        # 2. Exécution de la connexion HORS du bloc try..except
+        if isinstance(user_data, dict) and user_data:
+            print(f"Utilisateur trouvé ({user_data.get('role')}), connexion automatique...")
+            
+            # Si une erreur se produit ici, elle s'affichera clairement dans le terminal
+            self.on_login_success(user_data) 
+            
+            # On stoppe la fonction ici pour ne pas afficher le login
+            return  
+
+        # 3. Si on arrive ici, c'est qu'il n'y a pas d'utilisateur valide
+        print("Affichage de la page de login.")
+        self.sidebar.hide()
+        self.stacked_widget.setCurrentIndex(0)
+
+    def get_current_user(self):
+        base_dir = os.path.dirname(os.path.abspath(__file__))
+        current_file = os.path.join(base_dir, "current_user.json")
+
+        if os.path.exists(current_file):
+            try:
+                with open(current_file, "r", encoding="utf-8") as f:
+                    user_data = json.load(f)
+                    if isinstance(user_data, dict):
+                        return user_data
+            except Exception as e:
+                print(f"Erreur lors de la lecture de current_user.json : {e}")
+
+        return
+
+    def update_user(self, current_user):
+        #  Reinitialise les permissions et les donnees lors du changement d'utilisateur.
+        self.current_user = current_user or {}
+        self.apply_permissions()
+        self.load_settings()
+
+    def on_login_success(self, user_data: dict):
+        self.current_user = user_data
+
+        new_page_account = ProfileWidget()
+        if hasattr(new_page_account, "set_user_data"):
+            new_page_account.set_user_data(user_data)
+        elif hasattr(new_page_account, "load_user_profile"):
+            new_page_account.load_user_profile(user_data)
+
+        if hasattr(new_page_account, "logged_out"):
+            new_page_account.logged_out.connect(self.on_logout)
+
+        preview_widget = self.stacked_widget.widget(4)
+        if preview_widget is not None:
+            self.stacked_widget.removeWidget(preview_widget)
+            preview_widget.deleteLater()
+
+        self.stacked_widget.insertWidget(4, new_page_account)
+        self.page_account = new_page_account
+
+        role = user_data.get("role", "")
+        self.apply_role_permissions(role)
+
+        if hasattr(self, 'settings_controller') and self.settings_controller:
+            self.settings_controller.update_user(user_data)
+
+        self.sidebar.show()
+        self.stacked_widget.setCurrentIndex(0)
+
+        if hasattr(self, 'retranslateUi'):
+            self.retranslateUi(self.stacked_widget.window())
+
+
+    def apply_role_permissions(self, role_str):
+        role = str(role_str).strip().lower()
+
+        # Gestion de la visibilité pour chaque rôle
+        self.btn_cart.setVisible(True)
+        self.btn_add.setVisible(True)
+        self.btn_dashboard.setVisible(True)
+        self.btn_profile.setVisible(True)
+        self.btn_settings.setVisible(True)
+
+        if role == "caissier":
+            self.btn_dashboard.setVisible(False) 
+            self.btn_add.setVisible(False)   
+            self.switch_page(self.btn_cart, 1) 
+
+        elif role == "admin":
+            self.btn_cart.setVisible(False)    
+            self.switch_page(self.btn_add, 2)  
+
+        elif role == "double":
+            self.switch_page(self.btn_cart, 1)
+
+        # if role in ["admin", "double"]:
+            # magasin_info = magasin.setup_chemin_magasin(parent_widget=None)
+            
+            # if magasin_info:
+            #     print(f"Fichier magasin prêt ({role}) : {magasin_info['chemin_acces']}")
+            # else:
+            #     print(f"L'étape d'importation du magasin a été ignorée par l'utilisateur ({role}).")
+
+
+    def on_logout(self):
+        self.current_user = {}
+        if hasattr(self, 'settings_controller') and self.settings_controller:
+            self.settings_controller.update_user({})
+        self.sidebar.hide()
+        self.stacked_widget.setCurrentIndex(0)
+        
+        # Mettre à jour les traductions après la déconnexion
+        if hasattr(self, 'retranslateUi'):
+            self.retranslateUi(self.stacked_widget.window())
+
+    def load_settings(self):
+        """Charge les paramètres de langue depuis settings.json"""
+        try:
+            settings_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), "settings.json")
+            if os.path.exists(settings_file):
+                with open(settings_file, "r", encoding="utf-8") as f:
+                    settings = json.load(f)
+                    language = settings.get("langue", "fr")
+                    self.translation_manager.set_language(language)
+        except Exception:
+            # Utiliser la langue par défaut (français)
+            self.translation_manager.set_language("fr")
+
+    def apply_permissions(self):
+        """Applique les permissions selon le rôle de l'utilisateur"""
+        role = self.get_user_role()
+        if role:
+            self.apply_role_permissions(role)
+
+    def get_user_role(self):
+        """Récupère le rôle de l'utilisateur courant"""
+        return str(self.current_user.get("role", "")).strip().lower()
+
+import sys
+import json
+import os
+from pathlib import Path
+from PySide6.QtWidgets import QApplication
+from PySide6.QtCore import Qt
+
+# Importer le gestionnaire de traduction
+from settings.translation_manager import TranslationManager
+
+# Importer la fenêtre principale
+from ui_form import Ui_MainWindow
+from caisse import MainWindow
+
+
+def load_language_setting():
+    """Charge la langue depuis settings.json au démarrage"""
+    translation_manager = TranslationManager()
+    
+    try:
+        settings_file = Path(__file__).resolve().parent / "settings.json"
+        if settings_file.exists():
+            with open(settings_file, "r", encoding="utf-8") as f:
+                settings = json.load(f)
+                language = settings.get("langue", "fr")
+                translation_manager.set_language(language)
+    except Exception as e:
+        print(f"Erreur lors du chargement de la langue : {e}")
+        translation_manager.set_language("fr")
+    
+    return translation_manager
+
+
+def main():
+    app = QApplication(sys.argv)
+    
+    # Charger la langue avant de créer la fenêtre
+    translation_manager = load_language_setting()
+    
+    # Créer la fenêtre principale
+    window = MainWindow()
+    
+    # Afficher la fenêtre
+    window.show()
+    
+    sys.exit(app.exec())
+
+
+if __name__ == "__main__":
+    main()

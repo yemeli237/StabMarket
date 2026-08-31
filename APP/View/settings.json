@@ -1,0 +1,14 @@
+{
+    "langue": "fr",
+    "type_marche": "formel",
+    "theme": "dark",
+    "nom_entreprise": "Stab Market",
+    "logo_path": "C:/Users/ONANINA/Documents/GitHub/StabMarket/APP/View/res/icone.ico",
+    "autoriser_retour_vente": true,
+    "format_facture": {
+        "afficher_logo": true,
+        "afficher_vendeur": true,
+        "afficher_adresse": true,
+        "message_pied_page": "Merci de votre visite !"
+    }
+}
