@@ -1,4 +1,4 @@
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, QTimer
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit, QComboBox,
     QPushButton, QTableWidget, QTableWidgetItem, QHeaderView, QFrame, QAbstractItemView
@@ -6,17 +6,23 @@ from PySide6.QtWidgets import (
 
 from gestion_stock.boutique_logique import BoutiqueController
 
+
 class BoutiqueWidget(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setup_ui()
+        
+        # Instanciation du contrôleur
         self.controller = BoutiqueController(self)
+
+        # Chargement des données différé d'un cycle Qt pour éviter le crash au setupUi
+        QTimer.singleShot(0, self.controller.charger_donnees_excel)
 
     def setup_ui(self):
         self.main_layout = QVBoxLayout(self)
         self.main_layout.setContentsMargins(15, 15, 15, 15)
         self.main_layout.setSpacing(15)
-
+    
         # 1. KPIs
         self.setup_kpi_cards()
 
@@ -103,7 +109,7 @@ class BoutiqueWidget(QWidget):
         self.table_products = QTableWidget()
         self.table_products.setObjectName("boutiqueTable")
         
-        # En-têtes avec la Date (11 colonnes au total)
+        # En-têtes (11 colonnes)
         headers = [
             "ID", 
             "Date",

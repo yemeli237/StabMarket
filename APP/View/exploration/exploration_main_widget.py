@@ -1,9 +1,14 @@
-
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QPushButton, 
     QStackedWidget, QFrame, QLabel
 )
+import sys
+from pathlib import Path
+
+# Ajouter le chemin pour accéder au translation_manager
+# sys.path.append(str(Path(__file__).resolve().parent.parent))
+from settings.translation_manager import TranslationManager, tr
 
 from exploration.dashboard_widget import DashboardWidget
 from exploration.users_widget import UsersWidget
@@ -11,11 +16,26 @@ from exploration.users_logique import UsersLogique
 from exploration.historique_widget import HistoriqueWidget
 from exploration.historique_logique import HistoriqueLogique
 
+# from reports.reports_view import ReportsView
+
 class ExplorationMainWidget(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
+        self.translation_manager = TranslationManager()
         self.setup_ui()
         self.apply_styles()
+        self.retranslate_ui()
+
+    def retranslate_ui(self):
+        """Met à jour tous les textes de l'interface selon la langue actuelle."""
+        # Titre de la sidebar
+        self.lbl_title.setText(tr("title", "exploration"))
+        
+        # Boutons du sous-menu
+        self.btn_dashboard.setText(tr("dashboard", "exploration"))
+        self.btn_utilisateurs.setText(tr("users", "exploration"))
+        self.btn_historique.setText(tr("sales_history", "exploration"))
+        self.btn_rapports.setText(tr("reports", "exploration"))
 
     def setup_ui(self):
         # Layout principal horizontal
@@ -34,12 +54,12 @@ class ExplorationMainWidget(QWidget):
         self.page_historique = HistoriqueWidget()
         self.historique_controller = HistoriqueLogique(self.page_historique)
 
-        self.page_rapports = self._create_placeholder_page(" Rapports & Exportation PDF/Excel")
+        # self.page_rapports = ReportsView()
 
         self.sub_stacked_widget.addWidget(self.page_dashboard)    # Index 0
         self.sub_stacked_widget.addWidget(self.page_utilisateurs) # Index 1
         self.sub_stacked_widget.addWidget(self.page_historique)   # Index 2
-        self.sub_stacked_widget.addWidget(self.page_rapports)     # Index 3
+        # self.sub_stacked_widget.addWidget(self.page_rapports)     # Index 3
 
         # 2. Sidebar verticale identique à Gestion des stocks
         self.setup_sidebar()
@@ -58,23 +78,23 @@ class ExplorationMainWidget(QWidget):
         layout.setSpacing(10)
 
         # Titre de la section (Gras et blanc, comme "Gestion des stocks")
-        lbl_title = QLabel("Exploration")
-        lbl_title.setObjectName("sidebarHeader")
-        layout.addWidget(lbl_title)
+        self.lbl_title = QLabel()
+        self.lbl_title.setObjectName("sidebarHeader")
+        layout.addWidget(self.lbl_title)
 
         layout.addSpacing(10)
 
         # Boutons du sous-menu
-        self.btn_dashboard = QPushButton("Dashboard")
-        self.btn_utilisateurs = QPushButton("Utilisateurs")
-        self.btn_historique = QPushButton("Historique Ventes")
-        self.btn_rapports = QPushButton("Rapports")
+        self.btn_dashboard = QPushButton()
+        self.btn_utilisateurs = QPushButton()
+        self.btn_historique = QPushButton()
+        self.btn_rapports = QPushButton()
 
         self.nav_buttons = [
             (self.btn_dashboard, 0),
             (self.btn_utilisateurs, 1),
             (self.btn_historique, 2),
-            (self.btn_rapports, 3),
+            # (self.btn_rapports, 3),
         ]
 
         for btn, index in self.nav_buttons:
@@ -92,6 +112,12 @@ class ExplorationMainWidget(QWidget):
         self.sub_stacked_widget.setCurrentIndex(index)
         for btn, idx in self.nav_buttons:
             btn.setChecked(idx == index)
+        
+        # Rafraîchir les données quand on change de page
+        if index == 0 and hasattr(self, 'page_dashboard'):
+            self.page_dashboard.refresh_dashboard()
+        elif index == 2 and hasattr(self, 'historique_controller'):
+            self.historique_controller.load_and_refresh_all()
 
     def _create_placeholder_page(self, title):
         page = QWidget()

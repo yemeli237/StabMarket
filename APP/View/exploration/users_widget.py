@@ -5,12 +5,71 @@ from PySide6.QtWidgets import (
 )
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QColor
+import sys
+from pathlib import Path
+
+# Ajouter le chemin pour accéder au translation_manager
+sys.path.append(str(Path(__file__).resolve().parent.parent))
+from settings.translation_manager import TranslationManager, tr
 
 
 class UsersWidget(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
+        self.translation_manager = TranslationManager()
         self.setup_ui()
+        self.retranslate_ui()
+
+    def retranslate_ui(self):
+        """Met à jour tous les textes de l'interface selon la langue actuelle."""
+        # Titre
+        self.lbl_title.setText(tr("title", "users"))
+        
+        # Champ de recherche
+        self.txt_search.setPlaceholderText(tr("search_placeholder", "users"))
+        
+        # Bouton Ajouter
+        self.btn_add_user.setText(tr("add_user", "users"))
+        
+        # En-têtes du tableau
+        self.table_users.setHorizontalHeaderLabels([
+            tr("id", "users"),
+            tr("fullname", "users"),
+            tr("username", "users"),
+            tr("role", "users"),
+            tr("status", "users")
+        ])
+        
+        # Titre du formulaire
+        self.lbl_form_title.setText(tr("details", "users"))
+        
+        # Labels du formulaire
+        self.lbl_fullname.setText(tr("fullname_label", "users"))
+        self.lbl_username.setText(tr("username_label", "users"))
+        self.lbl_password.setText(tr("password_label", "users"))
+        self.lbl_role.setText(tr("role_label", "users"))
+        self.lbl_status.setText(tr("status_label", "users"))
+        
+        # ComboBox Rôle
+        current_role = self.cmb_role.currentText()
+        self.cmb_role.clear()
+        self.cmb_role.addItems([
+            tr("role_caissier", "users"),
+            tr("role_admin", "users"),
+            tr("role_double", "users")
+        ])
+        
+        # ComboBox Statut
+        current_status = self.cmb_status.currentText()
+        self.cmb_status.clear()
+        self.cmb_status.addItems([
+            tr("status_active", "users"),
+            tr("status_inactive", "users")
+        ])
+        
+        # Boutons
+        self.btn_save.setText(tr("save", "users"))
+        self.btn_delete.setText(tr("delete", "users"))
 
     def setup_ui(self):
         # Layout principal vertical
@@ -20,15 +79,14 @@ class UsersWidget(QWidget):
 
         top_bar = QHBoxLayout()
         
-        lbl_title = QLabel("Gestion des Utilisateurs")
-        lbl_title.setStyleSheet("font-size: 18px; font-weight: bold; color: #ffffff;")
-        top_bar.addWidget(lbl_title)
+        self.lbl_title = QLabel()
+        self.lbl_title.setStyleSheet("font-size: 30px; font-weight: bold; color: #ffffff;")
+        top_bar.addWidget(self.lbl_title)
 
         top_bar.addStretch()
 
         # Champ de recherche
         self.txt_search = QLineEdit()
-        self.txt_search.setPlaceholderText("Rechercher un utilisateur...")
         self.txt_search.setFixedWidth(250)
         self.txt_search.setStyleSheet("""
             QLineEdit {
@@ -42,7 +100,7 @@ class UsersWidget(QWidget):
         top_bar.addWidget(self.txt_search)
 
         # Bouton Ajouter
-        self.btn_add_user = QPushButton("+ Nouvel utilisateur")
+        self.btn_add_user = QPushButton()
         self.btn_add_user.setStyleSheet("""
             QPushButton {
                 background-color: #087fc9;
@@ -66,7 +124,6 @@ class UsersWidget(QWidget):
         # TABLEAU DES UTILISATEURS
         self.table_users = QTableWidget()
         self.table_users.setColumnCount(5)
-        self.table_users.setHorizontalHeaderLabels(["ID", "Nom complet", "Identifiant", "Rôle", "Statut"])
         self.table_users.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
         self.table_users.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         self.table_users.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
@@ -115,32 +172,35 @@ class UsersWidget(QWidget):
         form_layout = QVBoxLayout(self.form_frame)
         form_layout.setSpacing(10)
 
-        lbl_form_title = QLabel("Détails de l'utilisateur")
-        lbl_form_title.setStyleSheet("font-size: 14px; color: #ffffff; border: none;")
-        form_layout.addWidget(lbl_form_title)
+        self.lbl_form_title = QLabel()
+        self.lbl_form_title.setStyleSheet("font-size: 14px; color: #ffffff; border: none;")
+        form_layout.addWidget(self.lbl_form_title)
 
         # Champs du formulaire
-        form_layout.addWidget(QLabel("Nom complet :"))
+        self.lbl_fullname = QLabel()
+        form_layout.addWidget(self.lbl_fullname)
         self.txt_fullname = QLineEdit()
         form_layout.addWidget(self.txt_fullname)
 
-        form_layout.addWidget(QLabel("Nom d'utilisateur :"))
+        self.lbl_username = QLabel()
+        form_layout.addWidget(self.lbl_username)
         self.txt_username = QLineEdit()
         form_layout.addWidget(self.txt_username)
 
-        form_layout.addWidget(QLabel("Mot de passe :"))
+        self.lbl_password = QLabel()
+        form_layout.addWidget(self.lbl_password)
         self.txt_password = QLineEdit()
         self.txt_password.setEchoMode(QLineEdit.EchoMode.Password)
         form_layout.addWidget(self.txt_password)
 
-        form_layout.addWidget(QLabel("Rôle :"))
+        self.lbl_role = QLabel()
+        form_layout.addWidget(self.lbl_role)
         self.cmb_role = QComboBox()
-        self.cmb_role.addItems(["Caissier", "Admin", "Double"])
         form_layout.addWidget(self.cmb_role)
 
-        form_layout.addWidget(QLabel("Statut :"))
+        self.lbl_status = QLabel()
+        form_layout.addWidget(self.lbl_status)
         self.cmb_status = QComboBox()
-        self.cmb_status.addItems(["Actif", "Inactif"])
         form_layout.addWidget(self.cmb_status)
 
         form_layout.addStretch()
@@ -148,7 +208,7 @@ class UsersWidget(QWidget):
         # Boutons d'action du formulaire
         btn_layout = QHBoxLayout()
         
-        self.btn_save = QPushButton("Enregistrer")
+        self.btn_save = QPushButton()
         self.btn_save.setStyleSheet("""
             QPushButton {
                 background-color: #28a745;
@@ -161,7 +221,7 @@ class UsersWidget(QWidget):
             QPushButton:hover { background-color: #218838; }
         """)
         
-        self.btn_delete = QPushButton("Supprimer")
+        self.btn_delete = QPushButton()
         self.btn_delete.setStyleSheet("""
             QPushButton {
                 background-color: #dc3545;

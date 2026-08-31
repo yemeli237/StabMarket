@@ -2,6 +2,8 @@
 
 import json
 import os
+import sys
+from pathlib import Path
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QFrame,
@@ -13,15 +15,21 @@ from PySide6.QtCharts import (
 )
 from PySide6.QtGui import QPainter, QColor
 
+# Ajouter le chemin pour accéder au translation_manager
+sys.path.append(str(Path(__file__).resolve().parent.parent))
+from settings.translation_manager import TranslationManager, tr
+
 
 class DashboardWidget(QWidget):
     def __init__(self, json_path=os.path.join("exploration", "dashboard_data.json"), parent=None):
         super().__init__(parent)
         self.json_path = json_path
+        self.translation_manager = TranslationManager()
         self.data = self.load_data()
 
         self.setup_ui()
         self.apply_styles()
+        self.retranslate_ui()
         self.refresh_dashboard()
 
     def load_data(self) -> dict:
@@ -31,7 +39,8 @@ class DashboardWidget(QWidget):
                 with open(self.json_path, "r", encoding="utf-8") as f:
                     return json.load(f)
             except (json.JSONDecodeError, OSError) as e:
-                print(f"[Dashboard] Erreur lecture JSON : {e}")
+                error_msg = tr("error_loading", "dashboard").format(error=e)
+                print(error_msg)
 
         return {
             "total_recette": 0,
@@ -73,6 +82,38 @@ class DashboardWidget(QWidget):
         scroll.setWidget(container)
         main_layout.addWidget(scroll)
 
+    def retranslate_ui(self):
+        """Met à jour tous les textes de l'interface selon la langue actuelle."""
+        # Mettre à jour les titres des cartes
+        if hasattr(self, 'lbl_bar_title'):
+            self.lbl_bar_title.setText(tr("sales_evolution", "dashboard"))
+        
+        if hasattr(self, 'lbl_pie_title'):
+            self.lbl_pie_title.setText(tr("sales_by_product", "dashboard"))
+        
+        if hasattr(self, 'lbl_table_title'):
+            self.lbl_table_title.setText(tr("top_sold_products", "dashboard"))
+        
+        # Mettre à jour le combo des périodes
+        if hasattr(self, 'combo_periode'):
+            current_index = self.combo_periode.currentIndex()
+            self.combo_periode.blockSignals(True)
+            self.combo_periode.clear()
+            self.combo_periode.addItem(tr("all_dates", "dashboard"))
+            self.combo_periode.setCurrentIndex(current_index if current_index >= 0 else 0)
+            self.combo_periode.blockSignals(False)
+        
+        # Mettre à jour les en-têtes du tableau
+        if hasattr(self, 'table'):
+            headers = [
+                tr("product", "dashboard"),
+                tr("quantity_sold", "dashboard")
+            ]
+            self.table.setHorizontalHeaderLabels(headers)
+        
+        # Rafraîchir les données avec les nouvelles traductions
+        self.refresh_dashboard()
+
     # COMPOSANTS UI
     def update_kpis(self):
         # Nettoyage du layout KPI
@@ -86,12 +127,28 @@ class DashboardWidget(QWidget):
         panier = ca / nb if nb > 0 else 0
 
         prods = self.data.get("ventes_par_produit", {})
-        top_p = max(prods, key=prods.get) if prods else "-"
+        top_p = max(prods, key=prods.get) if prods else tr("no_data", "dashboard")
 
-        self.kpis_container.addWidget(self._create_card("Recette Totale", f"{ca:,.0f} FCFA".replace(",", " "), "#087fc9"))
-        self.kpis_container.addWidget(self._create_card("Nb Transactions", f"{nb}", "#2ecc71"))
-        self.kpis_container.addWidget(self._create_card("Panier Moyen", f"{panier:,.0f} FCFA".replace(",", " "), "#f39c12"))
-        self.kpis_container.addWidget(self._create_card("Top Produit", top_p, "#9b59b6"))
+        self.kpis_container.addWidget(self._create_card(
+            tr("total_revenue", "dashboard"), 
+            f"{ca:,.0f} FCFA".replace(",", " "), 
+            "#087fc9"
+        ))
+        self.kpis_container.addWidget(self._create_card(
+            tr("nb_transactions", "dashboard"), 
+            f"{nb}", 
+            "#2ecc71"
+        ))
+        self.kpis_container.addWidget(self._create_card(
+            tr("average_cart", "dashboard"), 
+            f"{panier:,.0f} FCFA".replace(",", " "), 
+            "#f39c12"
+        ))
+        self.kpis_container.addWidget(self._create_card(
+            tr("top_product", "dashboard"), 
+            top_p, 
+            "#9b59b6"
+        ))
 
     def _create_card(self, title, value, color_accent):
         card = QFrame()
@@ -116,8 +173,8 @@ class DashboardWidget(QWidget):
         layout.setContentsMargins(15, 15, 15, 15)
 
         header_layout = QHBoxLayout()
-        lbl_title = QLabel("Évolution des Ventes")
-        lbl_title.setStyleSheet("color: #ffffff; font-size: 14px; font-weight: bold;")
+        self.lbl_bar_title = QLabel()
+        self.lbl_bar_title.setStyleSheet("color: #ffffff; font-size: 14px; font-weight: bold;")
 
         self.lbl_ca_periode = QLabel("")
         self.lbl_ca_periode.setStyleSheet("""
@@ -132,10 +189,9 @@ class DashboardWidget(QWidget):
         """)
 
         self.combo_periode = QComboBox()
-        self.combo_periode.addItems(["Toutes les dates"])
         self.combo_periode.setCurrentIndex(0)
 
-        header_layout.addWidget(lbl_title)
+        header_layout.addWidget(self.lbl_bar_title)
         header_layout.addWidget(self.lbl_ca_periode)
         header_layout.addStretch()
         header_layout.addWidget(self.combo_periode)
@@ -159,9 +215,9 @@ class DashboardWidget(QWidget):
         layout = QVBoxLayout(card)
         layout.setContentsMargins(15, 15, 15, 15)
 
-        lbl_title = QLabel("Ventes par Produit")
-        lbl_title.setStyleSheet("color: #ffffff; font-size: 14px; font-weight: bold;")
-        layout.addWidget(lbl_title)
+        self.lbl_pie_title = QLabel()
+        self.lbl_pie_title.setStyleSheet("color: #ffffff; font-size: 14px; font-weight: bold;")
+        layout.addWidget(self.lbl_pie_title)
 
         self.pie_chart = QChart()
         self.pie_chart.setBackgroundVisible(False)
@@ -184,14 +240,12 @@ class DashboardWidget(QWidget):
         layout = QVBoxLayout(card)
         layout.setContentsMargins(15, 15, 15, 15)
 
-        lbl_title = QLabel("Top Produits Vendus")
-        lbl_title.setStyleSheet("color: #ffffff; font-size: 14px; font-weight: bold; margin-bottom: 5px;")
-        layout.addWidget(lbl_title)
+        self.lbl_table_title = QLabel()
+        self.lbl_table_title.setStyleSheet("color: #ffffff; font-size: 14px; font-weight: bold; margin-bottom: 5px;")
+        layout.addWidget(self.lbl_table_title)
 
         self.table = QTableWidget()
-        headers = ["Produit", "Quantité Vendue"]
-        self.table.setColumnCount(len(headers))
-        self.table.setHorizontalHeaderLabels(headers)
+        self.table.setColumnCount(2)
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
         self.table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
 
@@ -215,9 +269,12 @@ class DashboardWidget(QWidget):
 
         ventes_date = self.data.get("ventes_par_date", {})
         ca_total = sum(ventes_date.values())
-        self.lbl_ca_periode.setText(f"Total : {ca_total:,.0f} FCFA".replace(",", " "))
+        
+        # Formater le total avec la traduction
+        total_text = tr("total_period", "dashboard").format(total=ca_total)
+        self.lbl_ca_periode.setText(total_text)
 
-        bar_set = QBarSet("Recette")
+        bar_set = QBarSet(tr("total_revenue", "dashboard"))
         bar_set.setColor(QColor("#087fc9"))
 
         categories = []
@@ -272,6 +329,13 @@ class DashboardWidget(QWidget):
         sorted_prods = sorted(prods.items(), key=lambda x: x[1], reverse=True)
 
         self.table.setRowCount(len(sorted_prods))
+        
+        # Mettre à jour les en-têtes avec la traduction
+        headers = [
+            tr("product", "dashboard"),
+            tr("quantity_sold", "dashboard")
+        ]
+        self.table.setHorizontalHeaderLabels(headers)
 
         for row, (nom, qte) in enumerate(sorted_prods):
             self.table.setItem(row, 0, QTableWidgetItem(nom))

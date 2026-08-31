@@ -4,17 +4,20 @@ from pathlib import Path
 import pandas as pd
 
 sys.path.append(str(Path(__file__).resolve().parent.parent.parent / 'test'))
-import test_logique as test
+import test_app.test_logique as test
 
 from PySide6.QtWidgets import QWidget, QHBoxLayout, QLabel, QPushButton, QTableWidgetItem, QDialog
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QColor
 from gestion_stock.dialog_edit_produit import DialogEditProduit
+import test_app.test_boutique as boutique
+
 
 class BoutiqueController:
     def __init__(self, view):
         self.view = view
         self.products_db = []
+        self.data = None 
         
         # Timer (Debounce) pour la recherche
         self.search_timer = QTimer()
@@ -23,7 +26,7 @@ class BoutiqueController:
         self.search_timer.timeout.connect(self.filter_products)
 
         self.connect_signals()
-        self.charger_donnees_excel()
+
 
     def connect_signals(self):
         self.view.search_input.textChanged.connect(lambda: self.search_timer.start())
@@ -36,15 +39,17 @@ class BoutiqueController:
         self.view.table_products.cellDoubleClicked.connect(self.on_cell_double_clicked)
 
         if hasattr(self.view, 'btn_refresh'):
-            self.view.btn_refresh.clicked.connect(self.charger_donnees_excel) # ou self.load_data
+            self.view.btn_refresh.clicked.connect(self.charger_donnees_excel)
 
     def charger_donnees_excel(self):
         df = test.charger_fichier_excel(parent=self.view)
         if df is not None and not df.empty:
+            self.data = df
             self.products_db = self._dataframe_to_products(df)
             self._update_categories_combo()
             self._update_status_combo()
         else:
+            self.data = None
             self.products_db = []
         
         self.populate_table(self.products_db)
@@ -93,7 +98,7 @@ class BoutiqueController:
                 prix_reduc = 0
 
             try:
-                seuil_alerte = int(float(row.get("seuil_alerte", 5))) if pd.notna(row.get("seuil_alerte")) else 5
+                seuil_alerte = int(float(row.get("seuil alerte", 5))) if pd.notna(row.get("seuil alerte")) else 5
             except (ValueError, TypeError):
                 seuil_alerte = 5
 
@@ -122,7 +127,7 @@ class BoutiqueController:
 
     def _update_categories_combo(self):
         if hasattr(self.view, 'combo_filter'):
-            # categories = sorted(list({p["categorie"] for p in self.products_db if p["categorie"]}))
+            categories = []
             try:
                 data_json = test.charger_categories_json()
                 categories = [cat.get("nom_categorie") for cat in data_json.get("categories", []) if cat.get("nom_categorie")]
@@ -132,13 +137,16 @@ class BoutiqueController:
             # Fallback si le JSON ne retourne pas de catégories
             if not categories and self.data is not None and "categorie" in self.data.columns:
                 categories = [str(c) for c in self.data["categorie"].unique() if pd.notna(c)]
+            
+            # Si aucune source n'a fourni de catégories, on extrait de la base produits
+            if not categories and self.products_db:
+                categories = list({p["categorie"] for p in self.products_db if p.get("categorie")})
+
             self.view.combo_filter.blockSignals(True)
             self.view.combo_filter.clear()
             self.view.combo_filter.addItem("Toutes les catégories")
             self.view.combo_filter.addItems(sorted(categories))
             self.view.combo_filter.blockSignals(False)
-
-            
 
     def _update_status_combo(self):
         if hasattr(self.view, 'combo_status'):
@@ -282,8 +290,12 @@ class BoutiqueController:
 
     def open_edit_dialog(self, product):
         dialog = DialogEditProduit(product, parent=self.view)
+        
         if dialog.exec() == QDialog.DialogCode.Accepted:
             updated_data = dialog.get_updated_data()
+
+            if not getattr(dialog, 'action_effectuee', False):
+                boutique.enregistrer_modification_produit(updated_data)
 
             stock = updated_data.get("stock", 0)
             seuil = updated_data.get("seuil_alerte", 5)
@@ -294,13 +306,17 @@ class BoutiqueController:
             else:
                 updated_data["statut_text"] = "En Stock"
 
-            for idx, p in enumerate(self.products_db):
-                if p["ref"] == updated_data["ref"]:
-                    self.products_db[idx] = updated_data
-                    break
-
-            self.populate_table(self.products_db)
-            self.filter_products()
+            if getattr(dialog, 'action_effectuee', False):
+                # En cas de transfert/retrait, recharge tout depuis Excel pour synchroniser le stock exact
+                self.charger_donnees_excel()
+            else:
+                for idx, p in enumerate(self.products_db):
+                    if str(p.get("ref")) == str(updated_data.get("ref")):
+                        self.products_db[idx] = updated_data
+                        break
+                
+                self.populate_table(self.products_db)
+                self.filter_products()
 
     def update_kpis(self):
         total_references = len(self.products_db)

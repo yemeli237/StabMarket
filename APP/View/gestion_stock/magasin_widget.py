@@ -1,10 +1,16 @@
+import json
+import os
 
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit, QComboBox, QPushButton, QTableWidget, QHeaderView, QFrame, QAbstractItemView 
+from PySide6.QtWidgets import (
+    QWidget, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit, 
+    QComboBox, QPushButton, QTableWidget, QHeaderView, QFrame, QAbstractItemView
+)
 
 class MagasinWidget(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
+        self.controller = None
         self.setup_ui()
         self.apply_styles()
 
@@ -13,14 +19,11 @@ class MagasinWidget(QWidget):
         self.main_layout.setContentsMargins(15, 15, 15, 15)
         self.main_layout.setSpacing(15)
 
-        # 1. KPIs Grand Magasin
         self.setup_kpis()
-
-        # 2. Barre d'outils
         self.setup_toolbar()
-
-        # 3. Tableau des produits du dépôt
         self.setup_table()
+
+        self.load_categories_in_combo()
 
     def setup_kpis(self):
         kpi_layout = QHBoxLayout()
@@ -60,14 +63,12 @@ class MagasinWidget(QWidget):
         layout.setContentsMargins(10, 8, 10, 8)
         layout.setSpacing(10)
 
-        # Filtre Catégorie & Barre de Recherche
         self.combo_filter = QComboBox()
-        self.combo_filter.addItems(["Toutes les catégories", "Ordinateur", "Téléphone", "Écran"])
+        self.combo_filter.addItem("Toutes les catégories")
 
         self.search_input = QLineEdit()
         self.search_input.setPlaceholderText("Rechercher dans le Grand Magasin...")
 
-        # Boutons d'actions
         self.btn_import_file = QPushButton("📁 Importer (XLSX/CSV)")
         self.btn_import_file.setObjectName("btnImport")
 
@@ -85,7 +86,8 @@ class MagasinWidget(QWidget):
         self.table_products = QTableWidget()
         self.table_products.setObjectName("magasinTable")
         
-        headers = ["ID", "Nom du Produit", "Catégorie", "Stock Magasin", "Prix Achat", "Prix Vente", "Transfert Boutique"]
+        # Ajout de la colonne "Actions" pour héberger le bouton de retrait
+        headers = ["ID", "Nom du Produit", "Catégorie", "Stock Magasin", "Prix Achat", "Prix Vente", "Transfert Boutique", "Actions"]
         self.table_products.setColumnCount(len(headers))
         self.table_products.setHorizontalHeaderLabels(headers)
 
@@ -93,11 +95,42 @@ class MagasinWidget(QWidget):
         header.setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
         header.setSectionResizeMode(0, QHeaderView.ResizeMode.ResizeToContents)
         header.setSectionResizeMode(3, QHeaderView.ResizeMode.ResizeToContents)
+        header.setSectionResizeMode(6, QHeaderView.ResizeMode.ResizeToContents)
+        header.setSectionResizeMode(7, QHeaderView.ResizeMode.ResizeToContents)
 
         self.table_products.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         self.table_products.setAlternatingRowColors(True)
 
         self.main_layout.addWidget(self.table_products)
+
+    def charger_categories_depuis_json(self, json_filename="categories_summary.json"):
+        base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        json_path = os.path.join(base_dir, json_filename)
+
+        if not os.path.exists(json_path):
+            print(f"[WARNING] Le fichier {json_path} est introuvable.")
+            return []
+
+        try:
+            with open(json_path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            
+            categories = [cat["nom_categorie"] for cat in data.get("categories", []) if "nom_categorie" in cat]
+            return categories
+        except Exception as e:
+            print(f"[ERROR] Erreur lors de la lecture des catégories : {e}")
+            return []
+
+    def load_categories_in_combo(self):
+        self.combo_filter.clear()
+        self.combo_filter.addItem("Toutes les catégories")
+
+        categories_dynamiques = self.charger_categories_depuis_json("categories_summary.json")
+
+        if categories_dynamiques:
+            self.combo_filter.addItems(categories_dynamiques)
+        else:
+            self.combo_filter.addItems(["Ordinateur", "Téléphone", "Écran", "ACCESSOIRES LAPTOP"])
 
     def apply_styles(self):
         self.setStyleSheet("""

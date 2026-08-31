@@ -3,6 +3,8 @@ import json
 import os
 import hashlib
 import hmac
+import sys
+from pathlib import Path
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QLabel, QLineEdit, 
     QPushButton, QMessageBox, QFrame, QGraphicsDropShadowEffect
@@ -10,13 +12,19 @@ from PySide6.QtWidgets import (
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QColor, QAction
 
+# Ajouter le chemin pour accéder au translation_manager
+sys.path.append(str(Path(__file__).resolve().parent.parent))
+from settings.translation_manager import TranslationManager, tr
+
 
 class LoginWidget(QWidget):
     login_success = Signal(dict)
+    goto_config = Signal()  # Signal déclenché lors du clic sur le bouton de configuration
 
     def __init__(self, parent=None):
         super().__init__(parent)
         self.password_visible = False
+        self.translation_manager = TranslationManager()
         
         # Chemins d'accès fiables
         self.base_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
@@ -24,6 +32,27 @@ class LoginWidget(QWidget):
         self.current_user_file = os.path.join(self.base_dir, "current_user.json")
 
         self.init_ui()
+        self.retranslate_ui()
+
+    def retranslate_ui(self):
+        """Met à jour tous les textes de l'interface selon la langue actuelle."""
+        # Labels
+        self.lbl_user.setText(tr("username_label", "login"))
+        self.lbl_pwd.setText(tr("password_label", "login"))
+        
+        # Titres
+        self.title_label.setText(tr("title", "login"))
+        self.subtitle_label.setText(tr("subtitle", "login"))
+        
+        # Placeholders
+        self.input_username.setPlaceholderText(tr("username_placeholder", "login"))
+        self.input_password.setPlaceholderText(tr("password_placeholder", "login"))
+        
+        # Tooltip du bouton toggle
+        self.toggle_pwd_action.setToolTip(tr("toggle_password", "login"))
+        
+        # Bouton de connexion
+        self.btn_login.setText(tr("login_btn", "login"))
 
     def init_ui(self):
         self.setStyleSheet("background-color: #121212;")
@@ -44,8 +73,6 @@ class LoginWidget(QWidget):
             }
             
             /* STYLE DES LABELS */
-            
-            /* Style par défaut pour les intitules de champs */
             QLabel.FieldLabel {
                 color: #9a9a9a;
                 font-size: 19px;
@@ -96,7 +123,7 @@ class LoginWidget(QWidget):
                 background-color: #2b2b2b;
             }
 
-            /* STYLE DU BOUTON */
+            /* STYLE DU BOUTON PRINCIPAL */
             QPushButton#BtnLogin {
                 background-color: #087fc9;
                 color: #ffffff;
@@ -117,6 +144,23 @@ class LoginWidget(QWidget):
                 background-color: #383838;
                 color: #666666;
             }
+
+            /* BOUTON CONFIGURATION ROLES / CREATION COMPTE */
+            QPushButton#BtnConfigRoles {
+                background-color: transparent;
+                color: #888888;
+                border: 1px dashed #3a3a3a;
+                border-radius: 8px;
+                padding: 8px;
+                font-size: 12px;
+                font-weight: 600;
+                margin-top: 4px;
+            }
+            QPushButton#BtnConfigRoles:hover {
+                color: #ffffff;
+                border: 1px solid #087fc9;
+                background-color: #262626;
+            }
         """)
 
         # Ombre
@@ -133,11 +177,11 @@ class LoginWidget(QWidget):
         header_layout = QVBoxLayout()
         header_layout.setSpacing(4)
 
-        self.title_label = QLabel("CONNEXION")
+        self.title_label = QLabel()
         self.title_label.setObjectName("TitleLabel")
         self.title_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
-        self.subtitle_label = QLabel("Entrez vos identifiants pour continuer")
+        self.subtitle_label = QLabel()
         self.subtitle_label.setObjectName("SubtitleLabel")
         self.subtitle_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
@@ -148,36 +192,34 @@ class LoginWidget(QWidget):
         user_layout = QVBoxLayout()
         user_layout.setSpacing(6)
         
-        lbl_user = QLabel("NOM D'UTILISATEUR")
-        lbl_user.setProperty("class", "FieldLabel")
+        self.lbl_user = QLabel()
+        self.lbl_user.setProperty("class", "FieldLabel")
         
         self.input_username = QLineEdit()
-        self.input_username.setPlaceholderText("Identifiant")
         self.input_username.returnPressed.connect(self.focus_password)
         
-        user_layout.addWidget(lbl_user)
+        user_layout.addWidget(self.lbl_user)
         user_layout.addWidget(self.input_username)
         card_layout.addLayout(user_layout)
 
         pwd_layout = QVBoxLayout()
         pwd_layout.setSpacing(6)
 
-        lbl_pwd = QLabel("MOT DE PASSE")
-        lbl_pwd.setProperty("class", "FieldLabel")
+        self.lbl_pwd = QLabel()
+        self.lbl_pwd.setProperty("class", "FieldLabel")
 
         self.input_password = QLineEdit()
         self.input_password.setEchoMode(QLineEdit.EchoMode.Password)
-        self.input_password.setPlaceholderText("••••••••")
         self.input_password.returnPressed.connect(self.handle_login)
 
-        self.toggle_pwd_action = QAction("A", self.input_password)
-        self.toggle_pwd_action.setToolTip("Afficher/Masquer le mot de passe")
+        self.toggle_pwd_action = QAction("👁", self.input_password)
         self.input_password.addAction(self.toggle_pwd_action, QLineEdit.ActionPosition.TrailingPosition)
+        
+        self.toggle_pwd_action.triggered.connect(self.toggle_password_visibility)
 
-        pwd_layout.addWidget(lbl_pwd)
+        pwd_layout.addWidget(self.lbl_pwd)
         pwd_layout.addWidget(self.input_password)
         card_layout.addLayout(pwd_layout)
-
 
         self.lbl_error = QLabel("")
         self.lbl_error.setObjectName("ErrorLabel")
@@ -186,15 +228,31 @@ class LoginWidget(QWidget):
         self.lbl_error.hide()  # Masqué par défaut
         card_layout.addWidget(self.lbl_error)
 
-
-        self.btn_login = QPushButton("Se connecter")
+        self.btn_login = QPushButton()
         self.btn_login.setObjectName("BtnLogin")
         self.btn_login.setCursor(Qt.CursorShape.PointingHandCursor)
         self.btn_login.clicked.connect(self.handle_login)
         card_layout.addWidget(self.btn_login)
 
+        # Nouveau Bouton : Redirection vers la configuration des rôles
+        self.btn_config_roles = QPushButton("Créer un Rôle")
+        self.btn_config_roles.setObjectName("BtnConfigRoles")
+        self.btn_config_roles.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.btn_config_roles.clicked.connect(self.goto_config.emit)
+        card_layout.addWidget(self.btn_config_roles)
+
         main_layout.addWidget(card)
 
+    def toggle_password_visibility(self):
+        """Affiche ou masque le mot de passe."""
+        self.password_visible = not self.password_visible
+        mode = (
+            QLineEdit.EchoMode.Normal
+            if self.password_visible
+            else QLineEdit.EchoMode.Password
+        )
+        self.input_password.setEchoMode(mode)
+        self.toggle_pwd_action.setText("🙈" if self.password_visible else "👁")
 
     def focus_password(self):
         self.input_password.setFocus()
@@ -215,14 +273,15 @@ class LoginWidget(QWidget):
         password = self.input_password.text().strip()
 
         if not username or not password:
-            self.show_error("Veuillez remplir tous les champs.")
+            self.show_error(tr("fill_all_fields", "login"))
             return
 
         self.btn_login.setEnabled(False)
-        self.btn_login.setText("Vérification...")
+        self.btn_login.setText(tr("verifying", "login"))
 
         if not os.path.exists(self.users_file):
-            QMessageBox.critical(self, "Erreur Système", f"Fichier utilisateur introuvable :\n{self.users_file}")
+            error_message = tr("file_not_found", "login").format(path=self.users_file)
+            QMessageBox.critical(self, tr("system_error", "login"), error_message)
             self.reset_btn()
             return
 
@@ -230,7 +289,8 @@ class LoginWidget(QWidget):
             with open(self.users_file, "r", encoding="utf-8") as f:
                 users = json.load(f)
         except Exception as e:
-            QMessageBox.critical(self, "Erreur de Lecture", f"Erreur de lecture du fichier :\n{e}")
+            error_message = tr("read_error_message", "login").format(error=e)
+            QMessageBox.critical(self, tr("read_error", "login"), error_message)
             self.reset_btn()
             return
 
@@ -238,7 +298,9 @@ class LoginWidget(QWidget):
 
         user_found = None
         for u in users:
-            if str(u.get("status", "actif")).lower() != "actif":
+            # Vérifier le statut (accepter "actif" et "active")
+            status = str(u.get("status", "actif")).lower()
+            if status not in ["actif", "active"]:
                 continue
 
             if u.get("username") == username:
@@ -255,18 +317,19 @@ class LoginWidget(QWidget):
                 with open(self.current_user_file, "w", encoding="utf-8") as f:
                     json.dump(user_found, f, ensure_ascii=False, indent=4)
             except Exception as e:
-                QMessageBox.warning(self, "Erreur Session", f"Erreur de création de session :\n{e}")
+                error_message = tr("session_error_message", "login").format(error=e)
+                QMessageBox.warning(self, tr("session_error", "login"), error_message)
 
             self.input_username.clear()
             self.input_password.clear()
             self.reset_btn()
             self.login_success.emit(user_found)
         else:
-            self.show_error("Identifiants incorrects ou compte inactif.")
+            self.show_error(tr("invalid_credentials", "login"))
             self.input_password.clear()
             self.input_password.setFocus()
             self.reset_btn()
 
     def reset_btn(self):
         self.btn_login.setEnabled(True)
-        self.btn_login.setText("Se connecter")
+        self.btn_login.setText(tr("login_btn", "login"))

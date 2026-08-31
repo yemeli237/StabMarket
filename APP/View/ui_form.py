@@ -11,15 +11,27 @@ from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QFrame, QFormLayout
 
 # Modules internes
 from auth.login_widget import LoginWidget
+from auth.RoleConfigWidget import RoleConfigWidget
 from gestion_stock.boutique_widget import BoutiqueWidget
 from gestion_stock.magasin_widget import MagasinWidget
 from gestion_stock.magasin_logique import MagasinController
 from gestion_stock.categorie_widget import CategorieWidget
 from gestion_stock.categorie_logique import CategorieController
 from exploration.exploration_main_widget import ExplorationMainWidget
+from account.profile_widget import ProfileWidget
+from account.profile_controller import ProfileController
+from settings.page_settings import PageSettings
+from settings.settings_logique import SettingsController
+from settings.translation_manager import TranslationManager, tr
+import test_app.test_magazin as magasin
+from auth.auth_controller import AuthContainer
 
 
 class Ui_MainWindow(object):
+    def __init__(self):
+        self.translation_manager = TranslationManager()
+        self.current_user = {}
+
     def setupUi(self, MainWindow):
         if not MainWindow.objectName():
             MainWindow.setObjectName(u"MainWindow")
@@ -195,12 +207,12 @@ class Ui_MainWindow(object):
             }
             
             /* --- INFORMATIONS CLIENT --- */
-            #client_label_name, #client_label_num {
+            #client_label_name, #client_label_num, #client_label_location {
                 font-size: 18px;
                 color: #cccccc;
                 font-weight: 800;
             }
-            #client_name_text, #client_number_text {
+            #client_name_text, #client_number_text, #client_location_text {
                 font-size: 18px;
                 background-color: #303030;
                 color: #ffffff;
@@ -209,7 +221,9 @@ class Ui_MainWindow(object):
                 padding: 6px 10px;
                 min-height: 32px;
             }
-            #client_name_text:focus, #client_number_text:focus { border: 1px solid #087fc9; }
+            #client_name_text:focus, #client_number_text:focus, #client_location_text:focus { 
+                border: 1px solid #087fc9; 
+            }
 
             /* --- DÉTAILS ET DESCRIPTION --- */
             #product_name, #product_quantite, #product_cell_price {
@@ -234,6 +248,10 @@ class Ui_MainWindow(object):
             QMenuBar::item:selected { background-color: #333333; }
             QStatusBar { background-color: #181818; color: #aaaaaa; }
         """)
+
+        self.auth_container = AuthContainer(MainWindow)
+        # self.setCentralWidget(self.auth_container)
+        self.auth_container.login_page.login_success.connect(self.on_login_success)
 
         # Layout principal horizontal
         self.centralwidget = QWidget(MainWindow)
@@ -265,16 +283,19 @@ class Ui_MainWindow(object):
         self.btn_dashboard.setIcon(icon_explore)
         self.btn_dashboard.setIconSize(icon_size)
         self.btn_dashboard.setCheckable(True)
+        self.btn_dashboard.setToolTip(tr("dashboard", "main_window"))
 
         self.btn_add = QPushButton(self.sidebar)
         self.btn_add.setIcon(icon_add)
         self.btn_add.setIconSize(icon_size)
         self.btn_add.setCheckable(True)
+        self.btn_add.setToolTip(tr("products", "main_window"))
 
         self.btn_cart = QPushButton(self.sidebar)
         self.btn_cart.setIcon(icon_cart)
         self.btn_cart.setIconSize(icon_size)
         self.btn_cart.setCheckable(True)
+        self.btn_cart.setToolTip(tr("sales", "main_window"))
 
         self.sidebar_layout.addWidget(self.btn_dashboard)
         self.sidebar_layout.addWidget(self.btn_add)
@@ -287,11 +308,13 @@ class Ui_MainWindow(object):
         self.btn_profile.setIcon(icon_account)
         self.btn_profile.setIconSize(icon_size)
         self.btn_profile.setCheckable(True)
+        self.btn_profile.setToolTip(tr("profile", "main_window"))
 
         self.btn_settings = QPushButton(self.sidebar)
         self.btn_settings.setIcon(icon_param)
         self.btn_settings.setIconSize(icon_size)
         self.btn_settings.setCheckable(True)
+        self.btn_settings.setToolTip(tr("settings", "main_window"))
 
         self.sidebar_layout.addWidget(self.btn_profile)
         self.sidebar_layout.addWidget(self.btn_settings)
@@ -303,6 +326,11 @@ class Ui_MainWindow(object):
 
         # PAGE LOGIN (INDEX 0)
         self.page_login = LoginWidget()
+        self.role_config_widget = RoleConfigWidget()
+        self.page_login.login_success.connect(self.on_login_success)
+        self.stacked_widget.addWidget(self.role_config_widget)
+        self.page_login.goto_config.connect(lambda: self.stacked_widget.setCurrentWidget(self.role_config_widget))
+        self.role_config_widget.back_to_login.connect(lambda: self.stacked_widget.setCurrentWidget(self.page_login))
         self.page_login.login_success.connect(self.on_login_success)
 
         #  PAGE CAISSE (INDEX 1)
@@ -329,7 +357,6 @@ class Ui_MainWindow(object):
         self.fonction_hlayout.setSpacing(8)
 
         self.filter_categorie = QComboBox(self.fonction_container)
-        self.filter_categorie.addItems(["", "", "", ""])
         self.filter_categorie.setObjectName(u"filter_categorie")
 
         self.search_bar = QLineEdit(self.fonction_container)
@@ -351,8 +378,6 @@ class Ui_MainWindow(object):
         self.product_table = QTableWidget(self.products_section)
         self.product_table.setObjectName(u"product_table")
         self.product_table.setColumnCount(4)
-        for i in range(4):
-            self.product_table.setHorizontalHeaderItem(i, QTableWidgetItem())
         self.product_table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         self.product_table.setAlternatingRowColors(True)
         self.product_table.horizontalHeader().setStretchLastSection(True)
@@ -400,18 +425,28 @@ class Ui_MainWindow(object):
         self.client_form_layout.setContentsMargins(0, 5, 0, 5)
         self.client_form_layout.setSpacing(8)
 
-        self.product_quantite_2 = QLabel(self.panier_client_container)
-        self.product_quantite_2.setObjectName(u"client_label_name")
+        # Label et champ pour le nom du client
+        self.client_label_name = QLabel(self.panier_client_container)
+        self.client_label_name.setObjectName(u"client_label_name")
         self.client_name_text = QLineEdit(self.panier_client_container)
         self.client_name_text.setObjectName(u"client_name_text")
 
-        self.product_quantite_3 = QLabel(self.panier_client_container)
-        self.product_quantite_3.setObjectName(u"client_label_num")
+        # Label et champ pour le numéro de téléphone
+        self.client_label_num = QLabel(self.panier_client_container)
+        self.client_label_num.setObjectName(u"client_label_num")
         self.client_number_text = QLineEdit(self.panier_client_container)
         self.client_number_text.setObjectName(u"client_number_text")
 
-        self.client_form_layout.addRow(self.product_quantite_2, self.client_name_text)
-        self.client_form_layout.addRow(self.product_quantite_3, self.client_number_text)
+        # Label et champ pour la localisation
+        self.client_label_location = QLabel(self.panier_client_container)
+        self.client_label_location.setObjectName(u"client_label_location")
+        self.client_location_text = QLineEdit(self.panier_client_container)
+        self.client_location_text.setObjectName(u"client_location_text")
+
+        # Ajout des champs au formulaire
+        self.client_form_layout.addRow(self.client_label_name, self.client_name_text)
+        self.client_form_layout.addRow(self.client_label_num, self.client_number_text)
+        self.client_form_layout.addRow(self.client_label_location, self.client_location_text)
 
         self.btn_valid_shop = QPushButton(self.panier_container)
         self.btn_valid_shop.setObjectName(u"btn_valid_shop")
@@ -475,13 +510,13 @@ class Ui_MainWindow(object):
         self.submenu_layout.setContentsMargins(10, 15, 10, 15)
         self.submenu_layout.setSpacing(6)
 
-        self.submenu_title = QLabel("Gestion des\nstocks", self.submenu_sidebar)
+        self.submenu_title = QLabel(self.submenu_sidebar)
         self.submenu_title.setStyleSheet("color: #ffffff; font-size: 24px; font-weight: bold; padding: 5px 8px 30px 8px;")
         self.submenu_layout.addWidget(self.submenu_title)
 
-        self.btn_sub_boutique = QPushButton("Boutique", self.submenu_sidebar)
-        self.btn_sub_magasin = QPushButton("Grand Magasin", self.submenu_sidebar)
-        self.btn_sub_categorie = QPushButton("Catégorie", self.submenu_sidebar)
+        self.btn_sub_boutique = QPushButton(self.submenu_sidebar)
+        self.btn_sub_magasin = QPushButton(self.submenu_sidebar)
+        self.btn_sub_categorie = QPushButton(self.submenu_sidebar)
 
         for btn in [self.btn_sub_boutique, self.btn_sub_magasin, self.btn_sub_categorie]:
             btn.setCheckable(True)
@@ -498,7 +533,7 @@ class Ui_MainWindow(object):
         self.page_sub_boutique = BoutiqueWidget()
         self.page_sub_magasin = MagasinWidget()
         self.magasin_controller = MagasinController(
-            view=self.page_sub_magasin, 
+            view=self.page_sub_magasin,
             boutique_controller=self.page_sub_boutique.controller
         )
 
@@ -508,6 +543,7 @@ class Ui_MainWindow(object):
             boutique_controller=self.page_sub_boutique.controller,
             magasin_controller=self.magasin_controller
         )
+        self.magasin_controller.categorie_controller = self.categorie_controller
 
         self.sub_stacked_widget.addWidget(self.page_sub_boutique)
         self.sub_stacked_widget.addWidget(self.page_sub_magasin)
@@ -521,13 +557,20 @@ class Ui_MainWindow(object):
         #  AUTRES PAGES 
         self.page_explore = ExplorationMainWidget()  # Index 3
 
-        self.page_account = QWidget()               # Index 4
-        self.page_account_layout = QVBoxLayout(self.page_account)
-        self.page_account_layout.addWidget(QLabel("<h2>Page : Profil & Compte</h2>"))
+        self.page_account = ProfileWidget()          
 
-        self.page_settings = QWidget()              # Index 5
-        self.page_settings_layout = QVBoxLayout(self.page_settings)
-        self.page_settings_layout.addWidget(QLabel("<h2>Page : Paramètres</h2>"))
+        if hasattr(self.page_account, "logged_out"):
+            self.page_account.logged_out.connect(self.on_logout)
+
+        self.page_settings = PageSettings()
+        self.settings_controller = SettingsController(
+            view=self.page_settings,
+            current_user=self.get_current_user()
+        )
+
+        # Connecter le changement de langue des paramètres
+        if hasattr(self.page_settings, 'language_changed'):
+            self.page_settings.language_changed.connect(self.on_language_changed)
 
         # Ajout des pages au StackedWidget principal
         self.stacked_widget.addWidget(self.page_login)    # Index 0
@@ -573,6 +616,10 @@ class Ui_MainWindow(object):
         for btn, _ in self.nav_list:
             btn.setChecked(btn == selected_btn)
         self.stacked_widget.setCurrentIndex(page_index)
+        
+        # Mettre à jour les traductions quand on change de page
+        if hasattr(self, 'retranslateUi'):
+            self.retranslateUi(self.stacked_widget.window())
 
     def setup_sub_navigation(self):
         self.sub_nav_list = [
@@ -589,31 +636,170 @@ class Ui_MainWindow(object):
             btn.setChecked(btn == selected_btn)
         self.sub_stacked_widget.setCurrentIndex(sub_page_index)
 
+    def on_language_changed(self, language_code):
+        """Gère le changement de langue dans les paramètres."""
+        # Mettre à jour le gestionnaire de traduction
+        self.translation_manager.set_language(language_code)
+        
+        # Mettre à jour l'interface principale
+        if hasattr(self, 'retranslateUi'):
+            self.retranslateUi(self.stacked_widget.window())
+        
+        # Mettre à jour les tooltips de la sidebar
+        self.btn_dashboard.setToolTip(tr("dashboard", "main_window"))
+        self.btn_add.setToolTip(tr("products", "main_window"))
+        self.btn_cart.setToolTip(tr("sales", "main_window"))
+        self.btn_profile.setToolTip(tr("profile", "main_window"))
+        self.btn_settings.setToolTip(tr("settings", "main_window"))
+        
+        # Mettre à jour le sous-menu
+        self.submenu_title.setText(tr("stock_management", "main_window"))
+        self.btn_sub_boutique.setText(tr("boutique", "main_window"))
+        self.btn_sub_magasin.setText(tr("grand_magasin", "main_window"))
+        self.btn_sub_categorie.setText(tr("categorie", "main_window"))
+
+    def retranslateUi(self, MainWindow):
+        MainWindow.setWindowTitle(tr("app_title", "main_window"))
+        
+        # Barre de recherche et boutons
+        self.search_bar.setPlaceholderText(tr("search_placeholder", "main_window"))
+        self.btn_actualisation.setText(tr("reload", "main_window"))
+        self.btn_sprint.setText(tr("sprint", "main_window"))
+        
+        # Filtre catégorie
+        self.filter_categorie.clear()
+        self.filter_categorie.addItem(tr("all_categories", "main_window"))
+        self.filter_categorie.addItem(tr("category_computer", "main_window"))
+        self.filter_categorie.addItem(tr("category_phone", "main_window"))
+        self.filter_categorie.addItem(tr("category_screen", "main_window"))
+        
+        # Informations client
+        self.client_label_name.setText(tr("client_name", "main_window"))
+        self.client_label_num.setText(tr("client_phone", "main_window"))
+        self.client_label_location.setText(tr("client_location", "main_window"))
+        self.client_name_text.setPlaceholderText(tr("client_name_placeholder", "main_window"))
+        self.client_number_text.setPlaceholderText(tr("client_phone_placeholder", "main_window"))
+        self.client_location_text.setPlaceholderText(tr("client_location_placeholder", "main_window"))
+        self.btn_valid_shop.setText(tr("validate_payment", "main_window"))
+        
+        # Panier
+        self.label.setText(tr("cart_title", "main_window"))
+        self.panier_total_label.setText(tr("total_label", "main_window"))
+        
+        # En-têtes du tableau des produits
+        headers = [
+            tr("product_name_header", "main_window"),
+            tr("category_header", "main_window"),
+            tr("sale_price_header", "main_window"),
+            tr("discount_price_header", "main_window")
+        ]
+        for i, header_text in enumerate(headers):
+            item = self.product_table.horizontalHeaderItem(i)
+            if item:
+                item.setText(header_text)
+        
+        # Détails du produit
+        self.product_name.setText(tr("name_placeholder", "main_window"))
+        self.product_cell_price.setText(tr("price_placeholder", "main_window"))
+        self.product_quantite.setText(tr("quantity_placeholder", "main_window"))
+        self.desctiption_text.setText(tr("description_placeholder", "main_window"))
+        
+        # Sous-menu
+        self.submenu_title.setText(tr("stock_management", "main_window"))
+        self.btn_sub_boutique.setText(tr("boutique", "main_window"))
+        self.btn_sub_magasin.setText(tr("grand_magasin", "main_window"))
+        self.btn_sub_categorie.setText(tr("categorie", "main_window"))
+
     # Gestion des roles
     def check_auto_login(self):
-        current_file = os.path.join(os.getcwd(), "current_user.json")
+        # 1. Chemin absolu basé sur l'emplacement de ce fichier Python (dossier View)
+        base_dir = os.path.dirname(os.path.abspath(__file__))
+        current_file = os.path.join(base_dir, "current_user.json")
+        
+        user_data = None
+        
         if os.path.exists(current_file):
             try:
                 with open(current_file, "r", encoding="utf-8") as f:
                     user_data = json.load(f)
-                if user_data:
-                    self.on_login_success(user_data)
-                    return
-            except Exception:
-                pass
+            except Exception as e:
+                print(f"Erreur lors de la lecture du JSON : {e}")
+        else:
+            print(f"Fichier introuvable : {current_file}")
 
+        # 2. Exécution de la connexion HORS du bloc try..except
+        if isinstance(user_data, dict) and user_data:
+            print(f"Utilisateur trouvé ({user_data.get('role')}), connexion automatique...")
+            
+            # Si une erreur se produit ici, elle s'affichera clairement dans le terminal
+            self.on_login_success(user_data) 
+            
+            # On stoppe la fonction ici pour ne pas afficher le login
+            return  
+
+        # 3. Si on arrive ici, c'est qu'il n'y a pas d'utilisateur valide
+        print("Affichage de la page de login.")
         self.sidebar.hide()
         self.stacked_widget.setCurrentIndex(0)
 
-    def on_login_success(self, user_data):
+    def get_current_user(self):
+        base_dir = os.path.dirname(os.path.abspath(__file__))
+        current_file = os.path.join(base_dir, "current_user.json")
+
+        if os.path.exists(current_file):
+            try:
+                with open(current_file, "r", encoding="utf-8") as f:
+                    user_data = json.load(f)
+                    if isinstance(user_data, dict):
+                        return user_data
+            except Exception as e:
+                print(f"Erreur lors de la lecture de current_user.json : {e}")
+
+        return
+
+    def update_user(self, current_user):
+        #  Reinitialise les permissions et les donnees lors du changement d'utilisateur.
+        self.current_user = current_user or {}
+        self.apply_permissions()
+        self.load_settings()
+
+    def on_login_success(self, user_data: dict):
+        self.current_user = user_data
+
+        new_page_account = ProfileWidget()
+        if hasattr(new_page_account, "set_user_data"):
+            new_page_account.set_user_data(user_data)
+        elif hasattr(new_page_account, "load_user_profile"):
+            new_page_account.load_user_profile(user_data)
+
+        if hasattr(new_page_account, "logged_out"):
+            new_page_account.logged_out.connect(self.on_logout)
+
+        preview_widget = self.stacked_widget.widget(4)
+        if preview_widget is not None:
+            self.stacked_widget.removeWidget(preview_widget)
+            preview_widget.deleteLater()
+
+        self.stacked_widget.insertWidget(4, new_page_account)
+        self.page_account = new_page_account
+
         role = user_data.get("role", "")
         self.apply_role_permissions(role)
+
+        if hasattr(self, 'settings_controller') and self.settings_controller:
+            self.settings_controller.update_user(user_data)
+
         self.sidebar.show()
+        self.stacked_widget.setCurrentIndex(0)
+
+        if hasattr(self, 'retranslateUi'):
+            self.retranslateUi(self.stacked_widget.window())
+
 
     def apply_role_permissions(self, role_str):
         role = str(role_str).strip().lower()
 
-        # Gestton de la visibiliité pour chaque rôle
+        # Gestion de la visibilité pour chaque rôle
         self.btn_cart.setVisible(True)
         self.btn_add.setVisible(True)
         self.btn_dashboard.setVisible(True)
@@ -627,38 +813,101 @@ class Ui_MainWindow(object):
 
         elif role == "admin":
             self.btn_cart.setVisible(False)    
-            self.switch_page(self.btn_add, 2)    
+            self.switch_page(self.btn_add, 2)  
 
         elif role == "double":
             self.switch_page(self.btn_cart, 1)
 
-    def retranslateUi(self, MainWindow):
-        MainWindow.setWindowTitle(QCoreApplication.translate("MainWindow", u"Stab Market", None))
-        self.search_bar.setPlaceholderText(QCoreApplication.translate("MainWindow", u"Rechercher un produit ...", None))
-        self.btn_actualisation.setText(QCoreApplication.translate("MainWindow", u"RELOAD", None))
-        self.btn_sprint.setText(QCoreApplication.translate("MainWindow", u"SPRINT", None))
-        self.filter_categorie.setItemText(0, QCoreApplication.translate("MainWindow", u"Toutes les catégories", None))
-        self.filter_categorie.setItemText(1, QCoreApplication.translate("MainWindow", u"Ordinateur", None))
-        self.filter_categorie.setItemText(2, QCoreApplication.translate("MainWindow", u"Téléphone", None))
-        self.filter_categorie.setItemText(3, QCoreApplication.translate("MainWindow", u"Écran", None))
+        if role in ["admin", "double"]:
+            magasin_info = magasin.setup_chemin_magasin(parent_widget=None)
+            
+            if magasin_info:
+                print(f"Fichier magasin prêt ({role}) : {magasin_info['chemin_acces']}")
+            else:
+                print(f"L'étape d'importation du magasin a été ignorée par l'utilisateur ({role}).")
 
-        self.client_name_text.setText("")
-        self.product_quantite_2.setText(QCoreApplication.translate("MainWindow", u"Nom Client :", None))
-        self.product_quantite_3.setText(QCoreApplication.translate("MainWindow", u"Numéro :", None))
-        self.btn_valid_shop.setText(QCoreApplication.translate("MainWindow", u"Valider le paiement", None))
-        self.label.setText(QCoreApplication.translate("MainWindow", u"Panier d'achat", None))
-        self.panier_total_label.setText(QCoreApplication.translate("MainWindow", u"TOTAL: 0 FCFA", None))
+
+    def on_logout(self):
+        self.current_user = {}
+        if hasattr(self, 'settings_controller') and self.settings_controller:
+            self.settings_controller.update_user({})
+        self.sidebar.hide()
+        self.stacked_widget.setCurrentIndex(0)
         
-        ___qtablewidgetitem = self.product_table.horizontalHeaderItem(0)
-        ___qtablewidgetitem.setText(QCoreApplication.translate("MainWindow", u"Nom", None))
-        ___qtablewidgetitem1 = self.product_table.horizontalHeaderItem(1)
-        ___qtablewidgetitem1.setText(QCoreApplication.translate("MainWindow", u"Catégorie", None))
-        ___qtablewidgetitem2 = self.product_table.horizontalHeaderItem(2)
-        ___qtablewidgetitem2.setText(QCoreApplication.translate("MainWindow", u"Prix Vente", None))
-        ___qtablewidgetitem3 = self.product_table.horizontalHeaderItem(3)
-        ___qtablewidgetitem3.setText(QCoreApplication.translate("MainWindow", u"Prix Réduction", None))
-        
-        self.product_name.setText(QCoreApplication.translate("MainWindow", u"Nom : -", None))
-        self.product_cell_price.setText(QCoreApplication.translate("MainWindow", u"Prix vente : -", None))
-        self.product_quantite.setText(QCoreApplication.translate("MainWindow", u"Quantité : -", None))
-        self.desctiption_text.setText(QCoreApplication.translate("MainWindow", u"Sélectionnez un produit pour afficher sa description.", None))
+        # Mettre à jour les traductions après la déconnexion
+        if hasattr(self, 'retranslateUi'):
+            self.retranslateUi(self.stacked_widget.window())
+
+    def load_settings(self):
+        """Charge les paramètres de langue depuis settings.json"""
+        try:
+            settings_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), "settings.json")
+            if os.path.exists(settings_file):
+                with open(settings_file, "r", encoding="utf-8") as f:
+                    settings = json.load(f)
+                    language = settings.get("langue", "fr")
+                    self.translation_manager.set_language(language)
+        except Exception:
+            # Utiliser la langue par défaut (français)
+            self.translation_manager.set_language("fr")
+
+    def apply_permissions(self):
+        """Applique les permissions selon le rôle de l'utilisateur"""
+        role = self.get_user_role()
+        if role:
+            self.apply_role_permissions(role)
+
+    def get_user_role(self):
+        """Récupère le rôle de l'utilisateur courant"""
+        return str(self.current_user.get("role", "")).strip().lower()
+
+import sys
+import json
+import os
+from pathlib import Path
+from PySide6.QtWidgets import QApplication
+from PySide6.QtCore import Qt
+
+# Importer le gestionnaire de traduction
+from settings.translation_manager import TranslationManager
+
+# Importer la fenêtre principale
+from ui_form import Ui_MainWindow
+from caisse import MainWindow
+
+
+def load_language_setting():
+    """Charge la langue depuis settings.json au démarrage"""
+    translation_manager = TranslationManager()
+    
+    try:
+        settings_file = Path(__file__).resolve().parent / "settings.json"
+        if settings_file.exists():
+            with open(settings_file, "r", encoding="utf-8") as f:
+                settings = json.load(f)
+                language = settings.get("langue", "fr")
+                translation_manager.set_language(language)
+    except Exception as e:
+        print(f"Erreur lors du chargement de la langue : {e}")
+        translation_manager.set_language("fr")
+    
+    return translation_manager
+
+
+def main():
+    app = QApplication(sys.argv)
+    
+    # Charger la langue avant de créer la fenêtre
+    translation_manager = load_language_setting()
+    
+    # Créer la fenêtre principale
+    window = MainWindow()
+    
+    # Afficher la fenêtre
+    window.show()
+    
+    sys.exit(app.exec())
+
+
+if __name__ == "__main__":
+    main()

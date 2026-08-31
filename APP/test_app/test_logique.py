@@ -1,77 +1,111 @@
 import json
 import os
+import shutil
 import sys
 from pathlib import Path
 from datetime import datetime
+import openpyxl
+
+from test_app.test_boutique import _get_excel_paths, _trouver_index_colonne
 sys.path.append(str(Path(__file__).resolve().parent.parent))
 
 import pandas as pd
-import test.test_path as tp
+import test_app.test_path as tp
 from PyQt6.QtWidgets import QFileDialog, QWidget, QMessageBox
 
 def charger_fichier_excel(
     parent: QWidget = None,
     sheet_name: str | int = 0,
+    filename: str = "donnees_boutique.xlsx"
 ) -> pd.DataFrame | None:
-    """Ouvre une boîte de dialogue pour sélectionner un fichier Excel
-    et retourne son contenu sous forme de DataFrame Pandas.
 
-    Args:
-        parent: Widget parent pour la boîte de dialogue.
-        sheet_name: Nom ou index de la feuille à charger (0 = première
-            feuille par défaut). Passer None pour charger toutes les
-            feuilles sous forme de dict {nom_feuille: DataFrame}.
+    documents_dir = Path.home() / "Documents" / "Stab Market" / "Data"
+    documents_dir.mkdir(parents=True, exist_ok=True)
 
-    Returns:
-        Le DataFrame chargé, ou None si l'utilisateur annule la
-        sélection ou si une erreur survient à la lecture (une
-        QMessageBox affiche alors le détail de l'erreur).
-    """
-    # 1. Ouverture de la fenêtre de sélection de fichier
-    if tp.lire_chemin() is None :
-        fichier_path, _ = QFileDialog.getOpenFileName(
-            parent,
-            "Sélectionner un fichier Excel",
-            "",
-            "Fichiers Excel (*.xlsx *.xls)",
-        )
-    else :
-        fichier_path = tp.lire_chemin()
-
-    if not fichier_path:
-        return None
-
-    # 2. Si l'utilisateur annule, on sort proprement
-
-    # 3. Lecture du fichier
+    parent_widget = parent if isinstance(parent, QWidget) else None
+    
+    target_excel_path = documents_dir / filename
+    
+    fichier_path = None
     try:
-        data=pd.read_excel(fichier_path, sheet_name=sheet_name)
-        print("Fichier_path =", fichier_path)
-        fichier_path = tp.ecrire_chemin(fichier_path)
+        fichier_path = tp.lire_chemin()
+    except Exception:
+        fichier_path = None
+
+    # Si le chemin n'existe pas ou pointe vers un fichier inexistant
+    if not fichier_path or not os.path.exists(str(fichier_path)):
+        
+        # --- SYNTAXE EXACTE ET VALIDE PYSIDE6 ---
+        buttons = QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No
+        default_btn = QMessageBox.StandardButton.Yes
+        
+        reply = QMessageBox.question(
+        parent_widget,
+        "Erreur de chargement des données",
+        "Aucun fichier de données de ventes trouvé.\nVoulez-vous importer des données des produits de la Boutique ?",
+        QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+        QMessageBox.StandardButton.No
+    )
+
+        if reply == QMessageBox.StandardButton.Yes:
+            source_path, _ = QFileDialog.getOpenFileName(
+                parent,
+                "Sélectionner le fichier Excel à importer",
+                "",
+                "Fichiers Excel (*.xlsx *.xls)",
+            )
+
+            if not source_path:
+                return None
+
+            try:
+                shutil.copy(source_path, target_excel_path)
+                fichier_path = str(target_excel_path)
+            except Exception as e:
+                QMessageBox.critical(
+                    parent, 
+                    "Erreur de copie", 
+                    f"Impossible de copier le fichier vers le dossier de données :\n{e}"
+                )
+                return None
+        else:
+            colonnes_requises = [
+                "Numero", "Nom", "categorie", "Prix", "seuil alerte",
+                "Prix_v", "Prix_reduc", "Quantite", "Id", "Date", "description"
+            ]
+            df_empty = pd.DataFrame(columns=colonnes_requises)
+            
+            try:
+                with pd.ExcelWriter(target_excel_path, engine="openpyxl") as writer:
+                    df_empty.to_excel(writer, index=False, sheet_name="Feuille1")
+                fichier_path = str(target_excel_path)
+            except Exception as e:
+                QMessageBox.critical(
+                    parent, 
+                    "Erreur de création", 
+                    f"Impossible de créer le fichier Excel dans {target_excel_path} :\n{e}"
+                )
+                return None
+
+        # Enregistrement du chemin valide
+        try:
+            tp.ecrire_chemin(fichier_path)
+        except Exception as e:
+            print(f"Impossible de sauvegarder le chemin : {e}")
+
+    try:
+        data = pd.read_excel(fichier_path, sheet_name=sheet_name)
         return data
-    except FileNotFoundError:
-        QMessageBox.critical(
-            parent, "Fichier introuvable",
-            f"Le fichier n'existe pas ou n'est plus accessible :\n{fichier_path}",
-        )
-    except ValueError as e:
-        QMessageBox.critical(
-            parent, "Fichier invalide",
-            f"Le fichier semble corrompu ou dans un format non supporté :\n{e}",
-        )
-    except PermissionError:
-        QMessageBox.critical(
-            parent, "Accès refusé",
-            "Le fichier est peut-être ouvert dans une autre application.",
-        )
+
     except Exception as e:
         QMessageBox.critical(
-            parent, "Erreur inattendue",
-            f"Impossible de lire le fichier :\n{e}",
+            parent, 
+            "Erreur de lecture", 
+            f"Impossible de lire le fichier Excel :\n{e}"
         )
+        return None
 
-    return None
-
+    
 # fonction qui permet de generer des factures 
 
 from datetime import datetime
@@ -124,7 +158,7 @@ def generer_facture_pdf(
     styles = getSampleStyleSheet()
     elements = []
 
-    # --- En-tête ---
+    #  En-tete 
     elements.append(Paragraph("FACTURE", styles["Title"]))
     elements.append(Spacer(1, 0.5 * cm))
     elements.append(Paragraph(f"Numéro : {numero_facture}", styles["Normal"]))
@@ -135,7 +169,7 @@ def generer_facture_pdf(
     )
     elements.append(Spacer(1, 1 * cm))
 
-    # --- Tableau des produits ---
+    #  Tableau des produits 
     donnees_tableau = [["Produit", "Quantité", "Prix unitaire", "Total"]]
     total_general = 0.0
 
@@ -173,24 +207,49 @@ def generer_facture_pdf(
     doc = SimpleDocTemplate(chemin_final, pagesize=A4)
     doc.build(elements)
 
-def sauvegarder_categories_json(products_db, filename="categories_summary.json"):
-    """
-    Analyse la liste des produits et met à jour le rapport structuré des catégories
-    dans un fichier JSON sans supprimer les catégories existantes créées à la main.
-    """
-    if not products_db:
-        print("Aucun produit à traiter pour la sauvegarde JSON.")
-        return False
+def _obtenir_stocks_magasin():
 
-    # 1. Charger les catégories existantes depuis le JSON s'il existe
+    _, path_magasin = _get_excel_paths()
+    stocks_magasin = {}
+
+    if not path_magasin or not Path(path_magasin).exists():
+        return stocks_magasin
+
+    try:
+        wb = openpyxl.load_workbook(path_magasin, data_only=True)
+        ws = wb.active
+
+        headers = [str(cell.value or "").strip().lower() for cell in ws[1]]
+        ref_col = _trouver_index_colonne(headers, ["id", "référence", "ref"], 1)
+        stock_col = _trouver_index_colonne(headers, ["quantite", "quantité", "stock"], 8)
+
+        for row in range(2, ws.max_row + 1):
+            ref = str(ws.cell(row=row, column=ref_col).value or "").strip()
+            if ref:
+                try:
+                    qte = int(float(ws.cell(row=row, column=stock_col).value or 0))
+                except (ValueError, TypeError):
+                    qte = 0
+                stocks_magasin[ref] = qte
+
+    except Exception as e:
+        print(f"Erreur lors de la lecture des stocks du magasin : {e}")
+
+    return stocks_magasin
+
+
+def sauvegarder_categories_json(products_db, filename="categories_summary.json"):
+    if products_db is None:
+        products_db = []
+
     categories_dict = {}
+
+    # Charger les catégories existantes pour conserver les catégories vides
     donnees_existantes = charger_categories_json(filename)
-    
     if donnees_existantes and "categories" in donnees_existantes:
         for cat in donnees_existantes["categories"]:
             nom = cat.get("nom_categorie")
             if nom:
-                # On réinitialise les compteurs pour le recalcul, mais on conserve la catégorie !
                 categories_dict[nom] = {
                     "nom_categorie": nom,
                     "total_produits": 0,
@@ -202,18 +261,21 @@ def sauvegarder_categories_json(products_db, filename="categories_summary.json")
                     "produits": []
                 }
 
-    # 2. Remplir / Mettre à jour avec les produits de products_db
+    # Récupérer les stocks actuels du magasin
+    stocks_magasin = _obtenir_stocks_magasin()
+
+    # 3. Parcourir les produits de la boutique et combiner avec le magasin
     for product in products_db:
         if not isinstance(product, dict):
             continue
 
-        ref = product.get("ref") or product.get("Ref") or product.get("Id")
+        ref = product.get("ref") or product.get("Ref") or product.get("Id") or product.get("id")
         nom = product.get("nom") or product.get("Nom")
 
         if not nom and not ref:
             continue
 
-        cat_nom = str(product.get("categorie") or product.get("Categorie") or "Non classé").strip()
+        cat_nom = str(product.get("categorie") or product.get("Categorie") or product.get("catégorie") or "Non classé").strip()
         if not cat_nom:
             cat_nom = "Non classé"
 
@@ -231,47 +293,56 @@ def sauvegarder_categories_json(products_db, filename="categories_summary.json")
 
         cat_data = categories_dict[cat_nom]
 
+        # Calcul des stocks : Stock Boutique + Stock Magasin
         try:
-            stock = int(product.get("stock") or product.get("Quantite") or 0)
+            stock_boutique = int(float(product.get("stock") or product.get("Quantite") or product.get("quantite") or 0))
         except (ValueError, TypeError):
-            stock = 0
+            stock_boutique = 0
 
+        stock_magasin = stocks_magasin.get(str(ref).strip(), 0)
+        stock_total = stock_boutique + stock_magasin
+
+        # Prix de vente (Prix_v) et d'achat (Prix)
         try:
-            prix_v = float(product.get("prix") or product.get("Prix_v") or 0.0)
+            prix_v = float(product.get("prix_vente") or product.get("Prix_v") or product.get("prix_v") or 0.0)
         except (ValueError, TypeError):
             prix_v = 0.0
 
         try:
-            prix_a = float(product.get("prix_achat") or product.get("Prix_a") or 0.0)
+            prix_a = float(product.get("prix_achat") or product.get("Prix") or product.get("prix") or 0.0)
         except (ValueError, TypeError):
             prix_a = 0.0
 
+        # Seuil d'alerte
         try:
-            seuil = int(product.get("seuil_alerte", 5))
+            seuil = int(float(product.get("seuil_alerte") or product.get("seuil alerte") or 5))
         except (ValueError, TypeError):
             seuil = 5
 
+        # Cumul des valeurs basées sur le STOCK TOTAL (Boutique + Magasin)
         cat_data["total_produits"] += 1
-        cat_data["total_quantite_stock"] += stock
-        cat_data["valeur_stock_vente"] += stock * prix_v
-        cat_data["valeur_stock_achat"] += stock * prix_a
+        cat_data["total_quantite_stock"] += stock_total
+        cat_data["valeur_stock_vente"] += stock_total * prix_v
+        cat_data["valeur_stock_achat"] += stock_total * prix_a
 
-        if stock == 0:
+        if stock_total == 0:
             cat_data["nb_produits_rupture"] += 1
-        elif stock <= seuil:
+        elif stock_total <= seuil:
             cat_data["nb_produits_alerte"] += 1
 
         cat_data["produits"].append({
             "ref": ref,
             "nom": nom,
             "date": product.get("date") or product.get("Date"),
-            "stock": stock,
+            "stock_boutique": stock_boutique,
+            "stock_magasin": stock_magasin,
+            "stock_total": stock_total,
             "prix_vente": prix_v,
             "prix_achat": prix_a,
             "statut": product.get("statut_text") or product.get("Statut")
         })
 
-    # 3. Finalisation de la liste
+    # 4. Calcul des moyennes et formatage de la liste
     categories_list = []
     nombre_total_produits_valides = 0
 
@@ -305,11 +376,8 @@ def sauvegarder_categories_json(products_db, filename="categories_summary.json")
         print(f"Erreur lors de la sauvegarde JSON : {e}")
         return False
 
-
 def charger_categories_json(filename="categories_summary.json"):
-    """
-    Charge les données des catégories enregistrées dans le fichier JSON.
-    """
+
     if not os.path.exists(filename):
         print(f"Le fichier {filename} n'existe pas.")
         return {}
@@ -327,18 +395,14 @@ def charger_categories_json(filename="categories_summary.json"):
 
 
 def obtenir_liste_categories(filename="categories_summary.json"):
-    """
-    Récupère uniquement les noms de toutes les catégories.
-    """
+
     data = charger_categories_json(filename)
     categories = data.get("categories", [])
     return [cat["nom_categorie"] for cat in categories if "nom_categorie" in cat]
 
 
 def sauvegarder_donnees_json(data, filename="categories_summary.json"):
-    """
-    Maintient les métadonnées globales à jour et enregistre le fichier JSON.
-    """
+
     try:
         if "metadata" not in data:
             data["metadata"] = {}
@@ -359,15 +423,12 @@ def sauvegarder_donnees_json(data, filename="categories_summary.json"):
 
 
 def ajouter_categorie(nom_categorie, filename="categories_summary.json"):
-    """
-    Ajoute une nouvelle catégorie vide dans le fichier JSON.
-    """
+
     nom_categorie = nom_categorie.strip()
     if not nom_categorie:
         return False, "Le nom de la catégorie ne peut pas être vide."
-
     data = charger_categories_json(filename)
-    
+
     if not data:
         data = {
             "metadata": {
@@ -383,7 +444,6 @@ def ajouter_categorie(nom_categorie, filename="categories_summary.json"):
     for cat in categories:
         if cat.get("nom_categorie", "").strip().lower() == nom_categorie.lower():
             return False, f"La catégorie '{nom_categorie}' existe déjà."
-
     nouvelle_cat = {
         "nom_categorie": nom_categorie,
         "total_produits": 0,
@@ -405,10 +465,38 @@ def ajouter_categorie(nom_categorie, filename="categories_summary.json"):
         return False, "Erreur lors de l'enregistrement de la nouvelle catégorie."
 
 
+def _mettre_a_jour_categorie_dans_excel(chemin_excel, ancien_nom, nouveau_nom):
+
+    if not chemin_excel or not Path(chemin_excel).exists():
+        return False, 0
+
+    try:
+        wb = openpyxl.load_workbook(chemin_excel)
+        ws = wb.active
+
+        headers = [str(cell.value or "").strip().lower() for cell in ws[1]]
+        cat_col = _trouver_index_colonne(headers, ["catégorie", "categorie", "cat"], 3)
+
+        nb_modifications = 0
+        for row in range(2, ws.max_row + 1):
+            cell_val = str(ws.cell(row=row, column=cat_col).value or "").strip()
+            if cell_val.lower() == ancien_nom.lower():
+                ws.cell(row=row, column=cat_col, value=nouveau_nom)
+                nb_modifications += 1
+
+        if nb_modifications > 0:
+            wb.save(chemin_excel)
+
+        return True, nb_modifications
+    except PermissionError:
+        print(f"Erreur de permission : le fichier {chemin_excel} est ouvert.")
+        return False, 0
+    except Exception as e:
+        print(f"Erreur lors de la mise à jour de {chemin_excel} : {e}")
+        return False, 0
+
+
 def modifier_categorie(ancien_nom, nouveau_nom, filename="categories_summary.json"):
-    """
-    Renomme une catégorie existante.
-    """
     ancien_nom = ancien_nom.strip()
     nouveau_nom = nouveau_nom.strip()
 
@@ -428,30 +516,99 @@ def modifier_categorie(ancien_nom, nouveau_nom, filename="categories_summary.jso
         if cat.get("nom_categorie", "").strip().lower() == nouveau_nom.lower():
             return False, f"La catégorie '{nouveau_nom}' existe déjà."
 
-    trouve = False
+    # 2. Recherche de la catégorie dans le JSON
+    cat_cible = None
     for cat in categories:
         if cat.get("nom_categorie", "").strip().lower() == ancien_nom.lower():
-            cat["nom_categorie"] = nouveau_nom
-            trouve = True
+            cat_cible = cat
             break
 
-    if not trouve:
+    if not cat_cible:
         return False, f"La catégorie '{ancien_nom}' n'a pas été trouvée."
 
+    path_boutique, path_magasin = _get_excel_paths()
+
+    ok_b, modifs_b = _mettre_a_jour_categorie_dans_excel(path_boutique, ancien_nom, nouveau_nom)
+    ok_m, modifs_m = _mettre_a_jour_categorie_dans_excel(path_magasin, ancien_nom, nouveau_nom)
+
+    if not ok_b or not ok_m:
+        return False, "Impossible de mettre à jour les fichiers Excel. Vérifiez qu'ils ne sont pas ouverts dans un autre programme."
+    cat_cible["nom_categorie"] = nouveau_nom
+    produits = cat_cible.get("produits", [])
+    for prod in produits:
+        if "categorie" in prod:
+            prod["categorie"] = nouveau_nom
+        elif "catégorie" in prod:
+            prod["catégorie"] = nouveau_nom
+
     if sauvegarder_donnees_json(data, filename):
-        return True, f"La catégorie '{ancien_nom}' a été renommée en '{nouveau_nom}'."
+        total_modifs = modifs_b + modifs_m
+        return True, f"La catégorie '{ancien_nom}' a été renommée en '{nouveau_nom}' ({total_modifs} produit(s) mis à jour dans les stocks)."
     else:
-        return False, "Erreur lors de la sauvegarde après modification."
+        return False, "Erreur lors de la sauvegarde du fichier JSON après modification."
+
+
+def _verifier_categorie_dans_excel(chemin_excel, nom_categorie):
+
+    if not chemin_excel or not Path(chemin_excel).exists():
+        return 0, 0  # (nb_produits, total_stock)
+
+    try:
+        wb = openpyxl.load_workbook(chemin_excel, data_only=True)
+        ws = wb.active
+        
+        headers = [str(cell.value or "").strip().lower() for cell in ws[1]]
+        
+        cat_col = _trouver_index_colonne(headers, ["catégorie", "categorie", "cat"], 3)
+        stock_col = _trouver_index_colonne(headers, ["quantite", "quantité", "stock"], 8)
+
+        nb_produits = 0
+        total_stock = 0
+
+        for row in range(2, ws.max_row + 1):
+            cat_val = str(ws.cell(row=row, column=cat_col).value or "").strip()
+            if cat_val.lower() == nom_categorie.lower():
+                nb_produits += 1
+                qte = ws.cell(row=row, column=stock_col).value or 0
+                try:
+                    total_stock += int(float(qte))
+                except (ValueError, TypeError):
+                    pass
+
+        return nb_produits, total_stock
+    except Exception as e:
+        print(f"Erreur lors de la lecture de {chemin_excel} : {e}")
+        return 0, 0
 
 
 def supprimer_categorie(nom_categorie, filename="categories_summary.json"):
-    """
-    Supprime une catégorie du fichier JSON uniquement si elle est vide.
-    """
     nom_categorie = nom_categorie.strip()
     if not nom_categorie:
         return False, "Le nom de la catégorie ne peut pas être vide."
 
+    # 1. Vérification dans les fichiers Excel (Boutique & Magasin)
+    path_boutique, path_magasin = _get_excel_paths()
+
+    prod_b, qte_b = _verifier_categorie_dans_excel(path_boutique, nom_categorie)
+    prod_m, qte_m = _verifier_categorie_dans_excel(path_magasin, nom_categorie)
+
+    total_produits_excel = prod_b + prod_m
+    total_stock_excel = qte_b + qte_m
+
+    if total_produits_excel > 0 or total_stock_excel > 0:
+        details = []
+        if prod_b > 0:
+            details.append(f"Boutique: {prod_b} produit(s) / {qte_b} en stock")
+        if prod_m > 0:
+            details.append(f"Magasin: {prod_m} produit(s) / {qte_m} en stock")
+        
+        details_str = " | ".join(details)
+        return False, (
+            f"Impossible de supprimer la catégorie '{nom_categorie}' : "
+            f"des articles y sont encore rattachés dans les stocks ({details_str})."
+        )
+
+    # 2. Vérification et suppression dans le fichier JSON
     data = charger_categories_json(filename)
     if not data:
         return False, "Impossible de charger les données du fichier JSON."
@@ -467,15 +624,16 @@ def supprimer_categorie(nom_categorie, filename="categories_summary.json"):
     if not cat_a_supprimer:
         return False, f"La catégorie '{nom_categorie}' n'existe pas."
 
-    nb_produits = len(cat_a_supprimer.get("produits", []))
-    total_stock = cat_a_supprimer.get("total_quantite_stock", 0)
+    nb_produits_json = len(cat_a_supprimer.get("produits", []))
+    total_stock_json = cat_a_supprimer.get("total_quantite_stock", 0)
 
-    if nb_produits > 0 or total_stock > 0:
+    if nb_produits_json > 0 or total_stock_json > 0:
         return False, (
             f"Impossible de supprimer la catégorie '{nom_categorie}' : "
-            f"elle contient encore {nb_produits} produit(s) ({total_stock} article(s) en stock)."
+            f"elle contient encore {nb_produits_json} produit(s) ({total_stock_json} article(s) en stock) dans le résumé JSON."
         )
 
+    # 3. Validation et sauvegarde
     categories.remove(cat_a_supprimer)
     data["categories"] = categories
 

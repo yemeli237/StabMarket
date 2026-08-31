@@ -4,9 +4,10 @@ from datetime import datetime
 from PySide6.QtWidgets import QMessageBox, QTableWidgetItem, QWidget, QHBoxLayout, QPushButton
 from PySide6.QtCore import Qt, QDate
 from PySide6.QtGui import QColor
-from PySide6.QtCharts import QLineSeries, QBarSeries, QBarSet, QPieSeries, QBarCategoryAxis, QValueAxis
+from PySide6.QtCharts import QLineSeries, QBarSeries, QBarSet, QPieSeries, QBarCategoryAxis, QValueAxis, QCategoryAxis
 
 from exploration.historique_widget import SaleDetailDialog
+from test_app.test_exportation import DataExporter
 
 
 class HistoriqueLogique:
@@ -28,6 +29,48 @@ class HistoriqueLogique:
         elif isinstance(vendeur_data, str) and vendeur_data.strip():
             return vendeur_data
         return "Inconnu"
+
+    def _extract_client_info(self, client_data) -> dict:
+        """ Extrait les informations du client qu'il soit dict ou str """
+        if isinstance(client_data, dict):
+            return {
+                "nom": client_data.get("nom", ""),
+                "telephone": client_data.get("telephone", ""),
+                "localisation": client_data.get("localisation", "")
+            }
+        elif isinstance(client_data, str) and client_data.strip():
+            return {
+                "nom": client_data,
+                "telephone": "",
+                "localisation": ""
+            }
+        return {
+            "nom": "",
+            "telephone": "",
+            "localisation": ""
+        }
+
+    def _get_client_display_name(self, client_data) -> str:
+        """ Retourne le nom complet du client pour l'affichage """
+        client_info = self._extract_client_info(client_data)
+        parts = []
+        
+        if client_info["nom"]:
+            parts.append(client_info["nom"])
+        if client_info["telephone"]:
+            parts.append(f"{client_info['telephone']}")
+        if client_info["localisation"]:
+            parts.append(f"{client_info['localisation']}")
+        
+        if not parts:
+            return "Client Anonyme"
+        
+        return " | ".join(parts)
+
+    def _get_client_search_string(self, client_data) -> str:
+        """ Retourne une chaîne de recherche pour le client """
+        client_info = self._extract_client_info(client_data)
+        return f"{client_info['nom']} {client_info['telephone']} {client_info['localisation']}".lower()
 
     def setup_ui_components(self):
         """ Initialise la liste déroulante des modes de paiement """
@@ -165,9 +208,12 @@ class HistoriqueLogique:
             items = s.get("articles") or s.get("items", [])
             prods = " ".join([i.get("nom", "") for i in items]).lower()
             
+            # Recherche incluant les nouvelles informations client
+            client_search = self._get_client_search_string(s.get("client", {}))
+            
             if search and not (
                 search in str(s.get("id_vente", "")).lower() or
-                search in s.get("client", "").lower() or
+                search in client_search or
                 search in v_name.lower() or
                 search in prods
             ):
@@ -230,7 +276,13 @@ class HistoriqueLogique:
             d_str = s.get("date", "").split(" ")[0]
             dates_data.setdefault(d_str, {"ca": 0.0, "ben": 0.0})
             dates_data[d_str]["ca"] += s.get("total", 0.0)
-            dates_data[d_str]["ben"] += s.get("benefice_total", 0.0)
+            
+            # Récupère benefice_total ou le calcule à partir des articles si absent
+            ben_val = s.get(
+                "benefice_total", 
+                sum(item.get("benefice", 0.0) for item in s.get("articles", []))
+            )
+            dates_data[d_str]["ben"] += ben_val
 
         categories = list(dates_data.keys())
         max_val = 0
@@ -250,9 +302,19 @@ class HistoriqueLogique:
         series_ca.attachAxis(axis_x)
         series_ben.attachAxis(axis_x)
 
-        axis_y = QValueAxis()
-        axis_y.setRange(0, (max_val * 1.2) if max_val > 0 else 100)
+        axis_y = QCategoryAxis()
+        limit = (max_val * 1.2) if max_val > 0 else 100
+        num_ticks = 6
+        step = limit / (num_ticks - 1)
+
+        for i in range(num_ticks):
+            val = int(i * step)
+            label = f"{val:,}".replace(",", " ") + " FCFA"
+            axis_y.append(label, val)
+
+        axis_y.setRange(0, limit)
         axis_y.setLabelsBrush(QColor("#aaaaaa"))
+        
         self.ui.chart_evolution.addAxis(axis_y, Qt.AlignmentFlag.AlignLeft)
         series_ca.attachAxis(axis_y)
         series_ben.attachAxis(axis_y)
@@ -317,7 +379,7 @@ class HistoriqueLogique:
 
         for mode, val in modes.items():
             if val > 0:
-                slice_ = series.append(f"{mode} ({val:,.0f} FCFA)", val)
+                slice_ = series.append(f"{mode} ({val:,.0f} FCFA)".replace(",", " "), val)
                 slice_.setBrush(palette_couleurs.get(mode, QColor("#6c757d")))
                 slice_.setLabelBrush(QColor("#ffffff"))
 
@@ -334,7 +396,10 @@ class HistoriqueLogique:
             date_str = dt_split[0] if len(dt_split) > 0 else ""
             time_str = dt_split[1] if len(dt_split) > 1 else ""
 
-            client = s.get("client") or "Client Anonyme"
+            # Extraire les informations du client
+            client_info = self._extract_client_info(s.get("client", {}))
+            client_display = self._get_client_display_name(s.get("client", {}))
+            
             vendeur = self._extract_vendeur_name(s.get("vendeur"))
             mode_p = s.get("mode_paiement") or s.get("paiement") or "Espèces"
             statut = s.get("statut") or "Payée"
@@ -346,7 +411,7 @@ class HistoriqueLogique:
             tot_fmt = f"{s.get('total', 0.0):,.0f}".replace(",", " ")
 
             cols = [
-                id_vente, date_str, time_str, client,
+                id_vente, date_str, time_str, client_display,
                 items_str, str(qte_total), tot_fmt, mode_p,
                 vendeur, statut
             ]
@@ -362,31 +427,39 @@ class HistoriqueLogique:
             sale_normalized = {
                 "id_vente": id_vente,
                 "date": s.get("date", ""),
-                "client": client,
+                "client": client_info, 
                 "vendeur": vendeur,
                 "mode_paiement": mode_p,
                 "statut": statut,
                 "articles": items,
                 "remise": s.get("remise", 0),
-                "total": s.get("total", 0.0)
+                "total": s.get("total", 0.0),
+                "benefice_total": s.get("benefice_total", 0.0)
             }
 
+            # Conteneur des actions d'icônes
             actions_w = QWidget()
             act_layout = QHBoxLayout(actions_w)
-            act_layout.setContentsMargins(2, 2, 2, 2)
-            act_layout.setSpacing(4)
+            act_layout.setContentsMargins(4, 2, 4, 2)
+            act_layout.setSpacing(6)
+            act_layout.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
-            btn_view = QPushButton("🧿")
+            btn_view = QPushButton("👁")
             btn_view.setToolTip("Voir les détails")
+            btn_view.setProperty("class", "TableActionBtn")
+            btn_view.setCursor(Qt.CursorShape.PointingHandCursor)
             btn_view.clicked.connect(lambda _, data=sale_normalized: self.show_details(data))
 
-            btn_print = QPushButton("🖨️")
+            btn_print = QPushButton("🖨")
             btn_print.setToolTip("Imprimer la facture")
+            btn_print.setProperty("class", "TableActionBtn")
+            btn_print.setCursor(Qt.CursorShape.PointingHandCursor)
             btn_print.clicked.connect(lambda _, vid=id_vente: self.print_invoice(vid))
 
-            btn_cancel = QPushButton("❌")
+            btn_cancel = QPushButton("✖")
             btn_cancel.setToolTip("Annuler la vente")
-            btn_cancel.setStyleSheet("QPushButton { background-color: #dc3545; }")
+            btn_cancel.setProperty("class", "TableActionBtnDanger")
+            btn_cancel.setCursor(Qt.CursorShape.PointingHandCursor)
             btn_cancel.clicked.connect(lambda _, vid=id_vente: self.cancel_sale(vid))
 
             act_layout.addWidget(btn_view)
@@ -410,13 +483,37 @@ class HistoriqueLogique:
         )
         if reply == QMessageBox.StandardButton.Yes:
             sales = self.load_all_sales()
+            sale_to_cancel = None
             for s in sales:
                 if str(s.get("id_vente")) == str(sale_id):
-                    s["statut"] = "Annulée"
+                    sale_to_cancel = s
                     break
-            self.save_all_sales(sales)
-            QMessageBox.information(self.ui, "Succès", f"La vente {sale_id} a été annulée.")
-            self.load_and_refresh_all()
+            
+            if sale_to_cancel:
+                DataExporter.restaurer_stock_vente_annulee(sale_to_cancel, parent_widget=self.ui)
+                
+                # Marquer la vente comme annulée
+                sale_to_cancel["statut"] = "Annulée"
+                self.save_all_sales(sales)
+                QMessageBox.information(self.ui, "Succès", f"La vente {sale_id} a été annulée et le stock a été restauré.")
+                self.load_and_refresh_all()
 
     def export_data(self):
-        QMessageBox.information(self.ui, "Export", "L'historique des ventes a été exporté sous format Excel/CSV.")
+        filtered_sales = self.get_filtered_sales()
+        
+        if not filtered_sales:
+            QMessageBox.warning(
+                self.ui,
+                "Aucune donnée",
+                "Il n'y a aucune vente filtrée à exporter."
+            )
+            return
+
+        success = DataExporter.export_sales_data(filtered_sales, parent_widget=self.ui)
+        
+        if success:
+            QMessageBox.information(
+                self.ui,
+                "Exportation réussie",
+                "Le fichier a été généré avec succès."
+            )
