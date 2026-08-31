@@ -328,7 +328,6 @@ class Ui_MainWindow(object):
         self.page_login = LoginWidget()
         self.role_config_widget = RoleConfigWidget()
         self.page_login.login_success.connect(self.on_login_success)
-        self.stacked_widget.addWidget(self.role_config_widget)
         self.page_login.goto_config.connect(lambda: self.stacked_widget.setCurrentWidget(self.role_config_widget))
         self.role_config_widget.back_to_login.connect(lambda: self.stacked_widget.setCurrentWidget(self.page_login))
         self.page_login.login_success.connect(self.on_login_success)
@@ -579,6 +578,7 @@ class Ui_MainWindow(object):
         self.stacked_widget.addWidget(self.page_explore)  # Index 3
         self.stacked_widget.addWidget(self.page_account)  # Index 4
         self.stacked_widget.addWidget(self.page_settings) # Index 5
+        self.stacked_widget.addWidget(self.role_config_widget)
 
         self.main_hlayout.addWidget(self.stacked_widget)
         MainWindow.setCentralWidget(self.centralwidget)
@@ -818,13 +818,13 @@ class Ui_MainWindow(object):
         elif role == "double":
             self.switch_page(self.btn_cart, 1)
 
-        if role in ["admin", "double"]:
-            magasin_info = magasin.setup_chemin_magasin(parent_widget=None)
+        # if role in ["admin", "double"]:
+            # magasin_info = magasin.setup_chemin_magasin(parent_widget=None)
             
-            if magasin_info:
-                print(f"Fichier magasin prêt ({role}) : {magasin_info['chemin_acces']}")
-            else:
-                print(f"L'étape d'importation du magasin a été ignorée par l'utilisateur ({role}).")
+            # if magasin_info:
+            #     print(f"Fichier magasin prêt ({role}) : {magasin_info['chemin_acces']}")
+            # else:
+            #     print(f"L'étape d'importation du magasin a été ignorée par l'utilisateur ({role}).")
 
 
     def on_logout(self):

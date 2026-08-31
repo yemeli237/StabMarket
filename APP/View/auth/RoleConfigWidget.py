@@ -292,6 +292,7 @@ class RoleConfigWidget(QWidget):
 
         # Nouveau compte
         new_user = {
+            "id": len(users) + 1,
             "name": name,
             "username": username,
             "password": password_hash,
