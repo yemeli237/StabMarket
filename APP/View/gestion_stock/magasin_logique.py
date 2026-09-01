@@ -3,7 +3,6 @@ import os
 import pandas as pd
 import sys
 
-
 from pathlib import Path
 sys.path.append(str(Path(__file__).resolve().parent.parent /"gestion_stock"))
 from PySide6.QtWidgets import (
@@ -18,6 +17,7 @@ from dialogue_edit_magasin import DialogAddProduitMagasin, DialogEditProduit, Di
 import test_app.test_magazin as test_magazin
 from boutique_logique import BoutiqueController
 from categorie_logique import CategorieController
+import test_app.test_logique as test
 
 class AddProductDialog(QDialog): # Classe pour l'enregistrement d'un prodiut
     def __init__(self, categories=None, parent=None):
@@ -477,12 +477,30 @@ class MagasinController:
             f"{valeur_totale:,} FCFA".replace(",", " ")
         )
 
+    def charger_categories_disponibles(self):
+        # Charge la liste des catégories à partir du JSON et ajoute les valeurs par défaut. 
+        categories = []
+
+        try:
+            categories_json = test.obtenir_liste_categories()
+            if categories_json:
+                categories.extend(categories_json)
+        except Exception as e:
+            print(f"Erreur lors de la lecture des catégories depuis le JSON : {e}")
+
+        if not categories:
+            categories = []
+
+        categories_uniques = list(dict.fromkeys(categories))
+        return sorted(categories_uniques)
+
     def on_add_simple(self):
-        categories = [
-            self.view.combo_filter.itemText(i)
-            for i in range(self.view.combo_filter.count())
-            if self.view.combo_filter.itemText(i) != "Toutes les catégories"
-        ]
+        categories = self.charger_categories_disponibles()
+        # categories = [
+        #     self.view.combo_filter.itemText(i)
+        #     for i in range(self.view.combo_filter.count())
+        #     if self.view.combo_filter.itemText(i) != "Toutes les catégories"
+        # ]
 
         dialog = DialogAddProduitMagasin(categories=categories, parent=self.view)
 
@@ -534,7 +552,6 @@ class MagasinController:
         ref = product.get("id") or product.get("ref") or product.get("Ref")
         nom = product.get("nom") or product.get("Nom")
 
-        # [Remplissage des items de la ligne (colonnes 0 à 6)...]
 
         # Colonne 7 : Bouton Retirer du magasin
         btn_remove = QPushButton("🗑️ Retirer")

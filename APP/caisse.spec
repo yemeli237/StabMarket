@@ -1,0 +1,80 @@
+# -*- mode: python ; coding: utf-8 -*-
+
+block_cipher = None
+
+a = Analysis(
+    ['View/caisse.py'],
+    pathex=['.'],
+    binaries=[],
+    datas=[
+        ('View/res', 'View/res'),
+        ('View/*.json', 'View'),
+        ('View/factures', 'View/factures'),
+        ('View/settings/translations.json', 'View/settings'),
+        ('test_app/*.py', 'test_app'),
+    ],
+    hiddenimports=[
+        'test_app',
+        'test_app.test_logique',
+        'test_app.test_boutique',
+        'test_app.test_magazin',
+        'test_app.test_exportation',
+        'test_app.test_generate_id',
+        'test_app.test_graphyque',
+        'test_app.impression',
+        'test_app.test_path',
+        'PySide6',
+        'PySide6.QtWidgets',
+        'PySide6.QtCore',
+        'PySide6.QtGui',
+        'PySide6.QtPrintSupport',
+        'pandas',
+        'openpyxl',  # Ajouter openpyxl
+        'openpyxl.workbook',
+        'openpyxl.worksheet',
+    ],
+    hookspath=[],
+    hooksconfig={},
+    runtime_hooks=[],
+    excludes=[
+        'PyQt6',
+        'PyQt6.QtWidgets',
+        'PyQt6.QtCore',
+        'PyQt6.QtGui',
+        'PyQt6.QtPrintSupport',
+        'PyQt5',
+        'PyQt5.QtWidgets',
+        'PyQt5.QtCore',
+        'PyQt5.QtGui',
+        'tkinter',
+    ],
+    win_no_prefer_redirects=False,
+    win_private_assemblies=False,
+    cipher=block_cipher,
+    noarchive=False,
+)
+
+pyz = PYZ(a.pure, a.zipped_data, cipher=block_cipher)
+
+exe = EXE(
+    pyz,
+    a.scripts,
+    a.binaries,
+    a.zipfiles,
+    a.datas,
+    [],
+    name='StabMarket',
+    debug=False,
+    bootloader_ignore_signals=False,
+    strip=False,
+    upx=True,
+    upx_exclude=[],
+    runtime_tmpdir=None,
+    console=False,
+    disable_windowed_traceback=False,
+    argv_emulation=False,
+    target_arch=None,
+    codesign_identity=None,
+    entitlements_file=None,
+    icon='View/icone.ico',
+)

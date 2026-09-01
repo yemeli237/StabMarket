@@ -1,0 +1,89 @@
+{
+    "metadata": {
+        "date_export": "2026-09-01 10:45:52",
+        "nombre_total_categories": 3,
+        "nombre_total_produits": 4
+    },
+    "categories": [
+        {
+            "nom_categorie": "Carte Graphique",
+            "total_produits": 2,
+            "total_quantite_stock": 88,
+            "valeur_stock_vente": 324000000.0,
+            "valeur_stock_achat": 256000000.0,
+            "nb_produits_alerte": 2,
+            "nb_produits_rupture": 0,
+            "produits": [
+                {
+                    "ref": "PROD-20260901-001",
+                    "nom": "RTX 5080",
+                    "date": "2026-09-01",
+                    "stock_boutique": 0,
+                    "stock_magasin": 80,
+                    "stock_total": 80,
+                    "prix_vente": 3800000.0,
+                    "prix_achat": 3000000.0,
+                    "statut": null
+                },
+                {
+                    "ref": "PROD-20260826150349",
+                    "nom": "RTX 5080",
+                    "date": "2026-08-26",
+                    "stock_boutique": 0,
+                    "stock_magasin": 8,
+                    "stock_total": 8,
+                    "prix_vente": 2500000.0,
+                    "prix_achat": 2000000.0,
+                    "statut": null
+                }
+            ],
+            "prix_moyen_vente": 3150000.0
+        },
+        {
+            "nom_categorie": "Laptop",
+            "total_produits": 1,
+            "total_quantite_stock": 23,
+            "valeur_stock_vente": 4830000.0,
+            "valeur_stock_achat": 4140000.0,
+            "nb_produits_alerte": 1,
+            "nb_produits_rupture": 0,
+            "produits": [
+                {
+                    "ref": "PROD-20260901094323",
+                    "nom": "Lenovo 40x",
+                    "date": "2026-09-01",
+                    "stock_boutique": 0,
+                    "stock_magasin": 23,
+                    "stock_total": 23,
+                    "prix_vente": 210000.0,
+                    "prix_achat": 180000.0,
+                    "statut": null
+                }
+            ],
+            "prix_moyen_vente": 210000.0
+        },
+        {
+            "nom_categorie": "Écran",
+            "total_produits": 1,
+            "total_quantite_stock": 55,
+            "valeur_stock_vente": 13200000.0,
+            "valeur_stock_achat": 10450000.0,
+            "nb_produits_alerte": 0,
+            "nb_produits_rupture": 0,
+            "produits": [
+                {
+                    "ref": "PROD-20260901-004",
+                    "nom": "LG 4090p",
+                    "date": "2026-09-01",
+                    "stock_boutique": 1,
+                    "stock_magasin": 54,
+                    "stock_total": 55,
+                    "prix_vente": 240000.0,
+                    "prix_achat": 190000.0,
+                    "statut": null
+                }
+            ],
+            "prix_moyen_vente": 240000.0
+        }
+    ]
+}

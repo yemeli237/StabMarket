@@ -1,0 +1,12 @@
+{
+    "derniere_mise_a_jour": "2026-09-01 10:50:42",
+    "total_recette": 240000.0,
+    "total_benefice": 50000.0,
+    "nombre_ventes": 1,
+    "ventes_par_date": {
+        "2026-09-01": 240000.0
+    },
+    "ventes_par_produit": {
+        "LG 4090p": 1
+    }
+}

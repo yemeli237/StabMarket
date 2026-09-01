@@ -11,7 +11,7 @@ sys.path.append(str(Path(__file__).resolve().parent.parent))
 
 import pandas as pd
 import test_app.test_path as tp
-from PyQt6.QtWidgets import QFileDialog, QWidget, QMessageBox
+from PySide6.QtWidgets import QFileDialog, QWidget, QMessageBox
 
 def charger_fichier_excel(
     parent: QWidget = None,
@@ -25,6 +25,7 @@ def charger_fichier_excel(
     parent_widget = parent if isinstance(parent, QWidget) else None
     
     target_excel_path = documents_dir / filename
+    magasin_excel_path = documents_dir / "donnees_magasin.xlsx"
     
     fichier_path = None
     try:
@@ -32,74 +33,55 @@ def charger_fichier_excel(
     except Exception:
         fichier_path = None
 
-    # Si le chemin n'existe pas ou pointe vers un fichier inexistant
+    # Structure vide pour les nouveaux fichiers Excel
+    colonnes_requises = [
+        "Numero", "Nom", "categorie", "Prix", "seuil alerte",
+        "Prix_v", "Prix_reduc", "Quantite", "Id", "Date", "description"
+    ]
+    df_empty = pd.DataFrame(columns=colonnes_requises)
+
+    # 1. Vérification et création du fichier principal (Boutique)
     if not fichier_path or not os.path.exists(str(fichier_path)):
-        
-        # --- SYNTAXE EXACTE ET VALIDE PYSIDE6 ---
-        buttons = QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No
-        default_btn = QMessageBox.StandardButton.Yes
-        
-        reply = QMessageBox.question(
-        parent_widget,
-        "Erreur de chargement des données",
-        "Aucun fichier de données de ventes trouvé.\nVoulez-vous importer des données des produits de la Boutique ?",
-        QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-        QMessageBox.StandardButton.No
-    )
-
-        if reply == QMessageBox.StandardButton.Yes:
-            source_path, _ = QFileDialog.getOpenFileName(
-                parent,
-                "Sélectionner le fichier Excel à importer",
-                "",
-                "Fichiers Excel (*.xlsx *.xls)",
-            )
-
-            if not source_path:
-                return None
-
-            try:
-                shutil.copy(source_path, target_excel_path)
-                fichier_path = str(target_excel_path)
-            except Exception as e:
-                QMessageBox.critical(
-                    parent, 
-                    "Erreur de copie", 
-                    f"Impossible de copier le fichier vers le dossier de données :\n{e}"
-                )
-                return None
-        else:
-            colonnes_requises = [
-                "Numero", "Nom", "categorie", "Prix", "seuil alerte",
-                "Prix_v", "Prix_reduc", "Quantite", "Id", "Date", "description"
-            ]
-            df_empty = pd.DataFrame(columns=colonnes_requises)
-            
-            try:
-                with pd.ExcelWriter(target_excel_path, engine="openpyxl") as writer:
-                    df_empty.to_excel(writer, index=False, sheet_name="Feuille1")
-                fichier_path = str(target_excel_path)
-            except Exception as e:
-                QMessageBox.critical(
-                    parent, 
-                    "Erreur de création", 
-                    f"Impossible de créer le fichier Excel dans {target_excel_path} :\n{e}"
-                )
-                return None
-
-        # Enregistrement du chemin valide
         try:
+            with pd.ExcelWriter(target_excel_path, engine="openpyxl") as writer:
+                df_empty.to_excel(writer, index=False, sheet_name="Feuille1")
+            fichier_path = str(target_excel_path)
+            
+            # Enregistrement du chemin boutique dans la config JSON
             tp.ecrire_chemin(fichier_path)
         except Exception as e:
-            print(f"Impossible de sauvegarder le chemin : {e}")
+            QMessageBox.critical(
+                parent_widget, 
+                "Erreur de création", 
+                f"Impossible de créer le fichier Excel boutique dans {target_excel_path} :\n{e}"
+            )
+            return None
 
+    # 2. Vérification et création du fichier secondaire (Magasin)
+    if not magasin_excel_path.exists():
+        try:
+            with pd.ExcelWriter(magasin_excel_path, engine="openpyxl") as writer:
+                df_empty.to_excel(writer, index=False, sheet_name="Feuille1")
+        except Exception as e:
+            print(f"Erreur lors de la création de donnees_magasin.xlsx : {e}")
+
+    # Enregistrement systématique du chemin magasin dans le JSON
+    try:
+        if hasattr(tp, 'ecrire_chemin_magasin'):
+            tp.ecrire_chemin_magasin(str(magasin_excel_path))
+        elif hasattr(tp, 'ecrire_cle'):
+            tp.ecrire_cle("chemin_magasin", str(magasin_excel_path))
+    except Exception as e:
+        print(f"Impossible de sauvegarder le chemin magasin : {e}")
+
+    # 3. Lecture et retour des données
     try:
         data = pd.read_excel(fichier_path, sheet_name=sheet_name)
         return data
 
     except Exception as e:
         QMessageBox.critical(
-            parent, 
+            parent_widget, 
             "Erreur de lecture", 
             f"Impossible de lire le fichier Excel :\n{e}"
         )
@@ -207,35 +189,75 @@ def generer_facture_pdf(
     doc = SimpleDocTemplate(chemin_final, pagesize=A4)
     doc.build(elements)
 
-def _obtenir_stocks_magasin():
 
+def _obtenir_produits_magasin():
+    """Charge l'ensemble des produits présents dans le fichier Excel du magasin."""
     _, path_magasin = _get_excel_paths()
-    stocks_magasin = {}
+    produits_magasin = {}
 
     if not path_magasin or not Path(path_magasin).exists():
-        return stocks_magasin
+        return produits_magasin
 
     try:
         wb = openpyxl.load_workbook(path_magasin, data_only=True)
         ws = wb.active
 
         headers = [str(cell.value or "").strip().lower() for cell in ws[1]]
-        ref_col = _trouver_index_colonne(headers, ["id", "référence", "ref"], 1)
+        
+        # Identification dynamique des colonnes
+        ref_col = _trouver_index_colonne(headers, ["id", "référence", "ref"], 9)
+        nom_col = _trouver_index_colonne(headers, ["nom", "designation", "désignation"], 2)
+        cat_col = _trouver_index_colonne(headers, ["categorie", "catégorie"], 3)
         stock_col = _trouver_index_colonne(headers, ["quantite", "quantité", "stock"], 8)
+        prix_a_col = _trouver_index_colonne(headers, ["prix", "prix_achat"], 4)
+        prix_v_col = _trouver_index_colonne(headers, ["prix_v", "prix_vente"], 6)
+        seuil_col = _trouver_index_colonne(headers, ["seuil alerte", "seuil_alerte"], 5)
+        date_col = _trouver_index_colonne(headers, ["date"], 10)
 
         for row in range(2, ws.max_row + 1):
             ref = str(ws.cell(row=row, column=ref_col).value or "").strip()
-            if ref:
+            nom = str(ws.cell(row=row, column=nom_col).value or "").strip()
+            
+            if ref or nom:
+                key = ref if ref else nom
+                
                 try:
                     qte = int(float(ws.cell(row=row, column=stock_col).value or 0))
                 except (ValueError, TypeError):
                     qte = 0
-                stocks_magasin[ref] = qte
+
+                try:
+                    prix_a = float(ws.cell(row=row, column=prix_a_col).value or 0.0)
+                except (ValueError, TypeError):
+                    prix_a = 0.0
+
+                try:
+                    prix_v = float(ws.cell(row=row, column=prix_v_col).value or 0.0)
+                except (ValueError, TypeError):
+                    prix_v = 0.0
+
+                try:
+                    seuil = int(float(ws.cell(row=row, column=seuil_col).value or 5))
+                except (ValueError, TypeError):
+                    seuil = 5
+
+                cat = str(ws.cell(row=row, column=cat_col).value or "Non classé").strip()
+
+                produits_magasin[key] = {
+                    "ref": ref,
+                    "nom": nom,
+                    "categorie": cat if cat else "Non classé",
+                    "stock_magasin": qte,
+                    "prix_achat": prix_a,
+                    "prix_vente": prix_v,
+                    "seuil_alerte": seuil,
+                    "date": ws.cell(row=row, column=date_col).value
+                }
 
     except Exception as e:
-        print(f"Erreur lors de la lecture des stocks du magasin : {e}")
+        print(f"Erreur lors de la lecture des produits du magasin : {e}")
 
-    return stocks_magasin
+    return produits_magasin
 
 
 def sauvegarder_categories_json(products_db, filename="categories_summary.json"):
@@ -244,7 +266,7 @@ def sauvegarder_categories_json(products_db, filename="categories_summary.json")
 
     categories_dict = {}
 
-    # Charger les catégories existantes pour conserver les catégories vides
+    # 1. Charger les catégories existantes pour conserver les catégories vides
     donnees_existantes = charger_categories_json(filename)
     if donnees_existantes and "categories" in donnees_existantes:
         for cat in donnees_existantes["categories"]:
@@ -261,23 +283,82 @@ def sauvegarder_categories_json(products_db, filename="categories_summary.json")
                     "produits": []
                 }
 
-    # Récupérer les stocks actuels du magasin
-    stocks_magasin = _obtenir_stocks_magasin()
+    # 2. Récupérer l'intégralité des produits du magasin
+    dict_magasin = _obtenir_produits_magasin()
+    
+    # Dictionnaire temporaire pour fusionner les données boutique et magasin par référence/nom
+    produits_combines = {}
 
-    # 3. Parcourir les produits de la boutique et combiner avec le magasin
+    # 3. Traiter d'abord les produits de la Boutique
     for product in products_db:
         if not isinstance(product, dict):
             continue
 
-        ref = product.get("ref") or product.get("Ref") or product.get("Id") or product.get("id")
-        nom = product.get("nom") or product.get("Nom")
+        ref = str(product.get("ref") or product.get("Ref") or product.get("Id") or product.get("id") or "").strip()
+        nom = str(product.get("nom") or product.get("Nom") or "").strip()
 
         if not nom and not ref:
             continue
 
+        key = ref if ref else nom
+
+        try:
+            stock_b = int(float(product.get("stock") or product.get("Quantite") or product.get("quantite") or 0))
+        except (ValueError, TypeError):
+            stock_b = 0
+
+        try:
+            prix_v = float(product.get("prix_vente") or product.get("Prix_v") or product.get("prix_v") or 0.0)
+        except (ValueError, TypeError):
+            prix_v = 0.0
+
+        try:
+            prix_a = float(product.get("prix_achat") or product.get("Prix") or product.get("prix") or 0.0)
+        except (ValueError, TypeError):
+            prix_a = 0.0
+
+        try:
+            seuil = int(float(product.get("seuil_alerte") or product.get("seuil alerte") or 5))
+        except (ValueError, TypeError):
+            seuil = 5
+
         cat_nom = str(product.get("categorie") or product.get("Categorie") or product.get("catégorie") or "Non classé").strip()
-        if not cat_nom:
-            cat_nom = "Non classé"
+
+        produits_combines[key] = {
+            "ref": ref,
+            "nom": nom,
+            "categorie": cat_nom if cat_nom else "Non classé",
+            "date": product.get("date") or product.get("Date"),
+            "stock_boutique": stock_b,
+            "stock_magasin": 0, # Sera complété si trouvé dans le magasin
+            "prix_vente": prix_v,
+            "prix_achat": prix_a,
+            "seuil_alerte": seuil,
+            "statut": product.get("statut_text") or product.get("Statut")
+        }
+
+    # 4. Fusionner les produits du magasin (met à jour le stock magasin ou ajoute le produit s'il n'existe qu'au magasin)
+    for key, item_m in dict_magasin.items():
+        if key in produits_combines:
+            produits_combines[key]["stock_magasin"] = item_m["stock_magasin"]
+        else:
+            # Produit présent UNIQUEMENT dans le magasin
+            produits_combines[key] = {
+                "ref": item_m["ref"],
+                "nom": item_m["nom"],
+                "categorie": item_m["categorie"],
+                "date": item_m["date"],
+                "stock_boutique": 0,
+                "stock_magasin": item_m["stock_magasin"],
+                "prix_vente": item_m["prix_vente"],
+                "prix_achat": item_m["prix_achat"],
+                "seuil_alerte": item_m["seuil_alerte"],
+                "statut": None
+            }
+
+    # 5. Organiser tous les produits combinés dans leurs catégories respectives
+    for key, p in produits_combines.items():
+        cat_nom = p["categorie"]
 
         if cat_nom not in categories_dict:
             categories_dict[cat_nom] = {
@@ -293,33 +374,13 @@ def sauvegarder_categories_json(products_db, filename="categories_summary.json")
 
         cat_data = categories_dict[cat_nom]
 
-        # Calcul des stocks : Stock Boutique + Stock Magasin
-        try:
-            stock_boutique = int(float(product.get("stock") or product.get("Quantite") or product.get("quantite") or 0))
-        except (ValueError, TypeError):
-            stock_boutique = 0
-
-        stock_magasin = stocks_magasin.get(str(ref).strip(), 0)
+        stock_boutique = p["stock_boutique"]
+        stock_magasin = p["stock_magasin"]
         stock_total = stock_boutique + stock_magasin
+        prix_v = p["prix_vente"]
+        prix_a = p["prix_achat"]
+        seuil = p["seuil_alerte"]
 
-        # Prix de vente (Prix_v) et d'achat (Prix)
-        try:
-            prix_v = float(product.get("prix_vente") or product.get("Prix_v") or product.get("prix_v") or 0.0)
-        except (ValueError, TypeError):
-            prix_v = 0.0
-
-        try:
-            prix_a = float(product.get("prix_achat") or product.get("Prix") or product.get("prix") or 0.0)
-        except (ValueError, TypeError):
-            prix_a = 0.0
-
-        # Seuil d'alerte
-        try:
-            seuil = int(float(product.get("seuil_alerte") or product.get("seuil alerte") or 5))
-        except (ValueError, TypeError):
-            seuil = 5
-
-        # Cumul des valeurs basées sur le STOCK TOTAL (Boutique + Magasin)
         cat_data["total_produits"] += 1
         cat_data["total_quantite_stock"] += stock_total
         cat_data["valeur_stock_vente"] += stock_total * prix_v
@@ -331,18 +392,18 @@ def sauvegarder_categories_json(products_db, filename="categories_summary.json")
             cat_data["nb_produits_alerte"] += 1
 
         cat_data["produits"].append({
-            "ref": ref,
-            "nom": nom,
-            "date": product.get("date") or product.get("Date"),
+            "ref": p["ref"],
+            "nom": p["nom"],
+            "date": str(p["date"]) if p["date"] is not None else None,
             "stock_boutique": stock_boutique,
             "stock_magasin": stock_magasin,
             "stock_total": stock_total,
             "prix_vente": prix_v,
             "prix_achat": prix_a,
-            "statut": product.get("statut_text") or product.get("Statut")
+            "statut": p["statut"]
         })
 
-    # 4. Calcul des moyennes et formatage de la liste
+    # 6. Calcul des moyennes et construction de la réponse
     categories_list = []
     nombre_total_produits_valides = 0
 
@@ -353,7 +414,7 @@ def sauvegarder_categories_json(products_db, filename="categories_summary.json")
         data["valeur_stock_vente"] = round(data["valeur_stock_vente"], 2)
         data["valeur_stock_achat"] = round(data["valeur_stock_achat"], 2)
 
-        somme_prix = sum(p["prix_vente"] for p in data["produits"])
+        somme_prix = sum(prod["prix_vente"] for prod in data["produits"])
         data["prix_moyen_vente"] = round(somme_prix / total_prods, 2) if total_prods > 0 else 0.0
 
         categories_list.append(data)

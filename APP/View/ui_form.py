@@ -784,16 +784,49 @@ class Ui_MainWindow(object):
         self.page_account = new_page_account
 
         role = user_data.get("role", "")
-        self.apply_role_permissions(role)
-
+        
         if hasattr(self, 'settings_controller') and self.settings_controller:
             self.settings_controller.update_user(user_data)
 
         self.sidebar.show()
-        self.stacked_widget.setCurrentIndex(0)
+
+        # --- CORRECTION DE LA REDIRECTION ---
+        # Remplace self.stacked_widget.setCurrentIndex(0) par la redirection par rôle :
+        self.apply_role_permissions(role)
 
         if hasattr(self, 'retranslateUi'):
             self.retranslateUi(self.stacked_widget.window())
+    # def on_login_success(self, user_data: dict):
+    #     self.current_user = user_data
+
+    #     new_page_account = ProfileWidget()
+    #     if hasattr(new_page_account, "set_user_data"):
+    #         new_page_account.set_user_data(user_data)
+    #     elif hasattr(new_page_account, "load_user_profile"):
+    #         new_page_account.load_user_profile(user_data)
+
+    #     if hasattr(new_page_account, "logged_out"):
+    #         new_page_account.logged_out.connect(self.on_logout)
+
+    #     preview_widget = self.stacked_widget.widget(4)
+    #     if preview_widget is not None:
+    #         self.stacked_widget.removeWidget(preview_widget)
+    #         preview_widget.deleteLater()
+
+    #     self.stacked_widget.insertWidget(4, new_page_account)
+    #     self.page_account = new_page_account
+
+    #     role = user_data.get("role", "")
+    #     self.apply_role_permissions(role)
+
+    #     if hasattr(self, 'settings_controller') and self.settings_controller:
+    #         self.settings_controller.update_user(user_data)
+
+    #     self.sidebar.show()
+    #     self.stacked_widget.setCurrentIndex(0)
+
+    #     if hasattr(self, 'retranslateUi'):
+    #         self.retranslateUi(self.stacked_widget.window())
 
 
     def apply_role_permissions(self, role_str):
@@ -868,10 +901,8 @@ from pathlib import Path
 from PySide6.QtWidgets import QApplication
 from PySide6.QtCore import Qt
 
-# Importer le gestionnaire de traduction
 from settings.translation_manager import TranslationManager
 
-# Importer la fenêtre principale
 from ui_form import Ui_MainWindow
 from caisse import MainWindow
 

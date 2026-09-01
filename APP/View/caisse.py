@@ -4,12 +4,24 @@ import json
 from datetime import datetime
 from pathlib import Path
 
-sys.path.append(str(Path(__file__).resolve().parent.parent))
+# Gestion des chemins pour PyInstaller
+if getattr(sys, 'frozen', False):
+    # Mode exécutable PyInstaller
+    BASE_DIR = Path(sys._MEIPASS)
+else:
+    # Mode développement
+    BASE_DIR = Path(__file__).resolve().parent.parent
 
+# Ajouter les chemins au sys.path
+sys.path.insert(0, str(BASE_DIR))
+sys.path.insert(0, str(BASE_DIR / 'test_app'))
+
+# Imports depuis test_app
 from test_app import test_boutique
 import test_app.test_logique as test
 import test_app.test_generate_id as tg
 import test_app.impression as sprint
+
 from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QPushButton, QFrame, 
                              QMessageBox, QTableWidgetItem, QHeaderView, QAbstractItemView, 
                              QSpinBox, QDoubleSpinBox, QHBoxLayout, QInputDialog)
@@ -17,8 +29,38 @@ from PySide6.QtGui import QIcon, QFont
 from PySide6.QtCore import (QCoreApplication, QMetaObject, Qt, QSize, QTimer)
 import pandas as pd
 
-from ui_form import Ui_MainWindow
-from settings.translation_manager import TranslationManager, tr
+# Import relatif pour PyInstaller
+try:
+    from ui_form import Ui_MainWindow
+except ImportError:
+    from View.ui_form import Ui_MainWindow
+
+try:
+    from settings.translation_manager import TranslationManager, tr
+except ImportError:
+    from View.settings.translation_manager import TranslationManager, tr
+
+# import os
+# import sys
+# import json
+# from datetime import datetime
+# from pathlib import Path
+
+# sys.path.append(str(Path(__file__).resolve().parent.parent))
+
+# from test_app import test_boutique
+# import test_app.test_logique as test
+# import test_app.test_generate_id as tg
+# import test_app.impression as sprint
+# from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QPushButton, QFrame, 
+#                              QMessageBox, QTableWidgetItem, QHeaderView, QAbstractItemView, 
+#                              QSpinBox, QDoubleSpinBox, QHBoxLayout, QInputDialog)
+# from PySide6.QtGui import QIcon, QFont
+# from PySide6.QtCore import (QCoreApplication, QMetaObject, Qt, QSize, QTimer)
+# import pandas as pd
+
+# from ui_form import Ui_MainWindow
+# from settings.translation_manager import TranslationManager, tr
 
 
 class MainWindow(QMainWindow):

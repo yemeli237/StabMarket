@@ -1,6 +1,5 @@
 import sys
-from PyQt6.QtWidgets import QApplication, QWidget
-
+from PySide6.QtWidgets import QApplication, QWidget
 
 
 class Launcher(QWidget):

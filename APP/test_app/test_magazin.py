@@ -6,18 +6,17 @@ from PySide6.QtWidgets import QFileDialog, QMessageBox, QWidget
 import time
 from datetime import datetime
 import openpyxl
+import test_app.test_logique as test
 
 
 def setup_chemin_magasin(json_filename="chemin_magazin.json", parent_widget: QWidget = None):
     safe_parent = parent_widget if isinstance(parent_widget, QWidget) else None
 
-    # Remonte d'un niveau (de APP/test/ vers APP/View/)
     base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     json_path = os.path.join(base_dir, "View", json_filename)
 
     excel_path = None
 
-    # Lecture du fichier JSON s'il existe
     if os.path.exists(json_path):
         try:
             with open(json_path, "r", encoding="utf-8") as f:
@@ -27,40 +26,22 @@ def setup_chemin_magasin(json_filename="chemin_magazin.json", parent_widget: QWi
             excel_path = None
 
     if not excel_path or not os.path.exists(excel_path):
-        reply = QMessageBox.question(
-            safe_parent,
-            "Erreur de chargement des données",
-            "Aucun fichier de magasin n'est configuré.\nVoulez-vous importer les données des produits du magasin ?",
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-            QMessageBox.StandardButton.Yes
-        )
+        data_dir = Path.home() / "Documents" / "Stab Market" / "Data"
+        data_dir.mkdir(parents=True, exist_ok=True) 
 
-        if reply == QMessageBox.StandardButton.Yes:
-            excel_path, _ = QFileDialog.getOpenFileName(
-                safe_parent,
-                "Sélectionner le fichier Excel des produits du magasin",
-                "",
-                "Fichiers Excel (*.xlsx *.xls)"
-            )
+        # stem_name = Path(json_filename).stem
+        stem_name = "donnee_magazin"
+        default_excel = data_dir / f"{stem_name}.xlsx"
 
-        if not excel_path:
-            # 2. Définition du chemin exact dans Documents/Stab Market/Data
-            data_dir = Path.home() / "Documents" / "Stab Market" / "Data"
-            data_dir.mkdir(parents=True, exist_ok=True) 
+        # 3. Création du fichier Excel vierge s'il n'existe pas encore sur le disque
+        if not default_excel.exists():
+            df_empty = pd.DataFrame(columns=[
+                "Id", "Numero", "Nom", "categorie", "Prix", "Prix_v", 
+                "Prix_reduc", "Quantite", "Date", "description"
+            ])
+            df_empty.to_excel(default_excel, index=False)
 
-            # stem_name = Path(json_filename).stem
-            stem_name = "donnee_magazin"
-            default_excel = data_dir / f"{stem_name}.xlsx"
-
-            # 3. Création du fichier Excel vierge s'il n'existe pas encore sur le disque
-            if not default_excel.exists():
-                df_empty = pd.DataFrame(columns=[
-                    "Id", "Numero", "Nom", "categorie", "Prix", "Prix_v", 
-                    "Prix_reduc", "Quantite", "Date", "description"
-                ])
-                df_empty.to_excel(default_excel, index=False)
-
-            excel_path = str(default_excel) 
+        excel_path = str(default_excel) 
 
     # Normalisation et sauvegarde des informations réelles dans le fichier JSON
     normalized_path = os.path.normpath(excel_path)
@@ -234,7 +215,11 @@ def ajouter_produit_magasin_excel(nouveau_produit: dict, json_filename="chemin_m
             excel_path = json.load(f).get("chemin_acces")
 
         if not excel_path or not os.path.exists(excel_path):
-            return False, "Fichier Excel du Magasin introuvable."
+            try:
+                config = setup_chemin_magasin(json_filename=json_filename)
+                excel_path = config.get("chemin_acces")
+            except Exception as e:
+                return False, f"Impossible d'initialiser le fichier magasin : {str(e)}"
 
         df = pd.read_excel(excel_path)
 
@@ -354,7 +339,6 @@ def importer_fichier_magasin_excel(file_path: str, confirm_callback=None, json_f
                 )
                 creer_cat = confirm_callback(msg_cat)
                 if creer_cat:
-                    import test_logique as test
                     for cat_name in missing_categories:
                         test.ajouter_categorie(cat_name)
             else:
@@ -372,11 +356,11 @@ def importer_fichier_magasin_excel(file_path: str, confirm_callback=None, json_f
             excel_path = None
 
     if not excel_path or not os.path.exists(excel_path):
-        try:
-            config = setup_chemin_magasin(json_filename=json_filename)
-            excel_path = config.get("chemin_acces")
-        except Exception as e:
-            return False, f"Impossible d'initialiser le fichier magasin : {str(e)}"
+        # try:
+        #     config = setup_chemin_magasin(json_filename=json_filename)
+        #     excel_path = config.get("chemin_acces")
+        # except Exception as e:
+        return False, f"Impossible d'initialiser le fichier magasin : {str(e)}"
 
     if not excel_path or not os.path.exists(excel_path):
         return False, "Fichier Excel principal du Magasin introuvable."

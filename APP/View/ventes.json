@@ -1,0 +1,30 @@
+[
+    {
+        "id_vente": "0101092026",
+        "date": "2026-09-01 10:50:42",
+        "client": {
+            "nom": "Georges",
+            "telephone": "644321029",
+            "localisation": "Mendong"
+        },
+        "vendeur": {
+            "id": 1,
+            "fullname": "Kendrick Bidzana",
+            "username": "Kendrick",
+            "role": "Double"
+        },
+        "mode_paiement": "Espèces",
+        "type_marche": "formel",
+        "total": 240000.0,
+        "benefice_total": 50000.0,
+        "articles": [
+            {
+                "nom": "LG 4090p",
+                "prix_vente": 240000.0,
+                "prix_achat": 190000.0,
+                "quantite": 1,
+                "benefice": 50000.0
+            }
+        ]
+    }
+]
